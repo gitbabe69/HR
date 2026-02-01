@@ -1,0 +1,51 @@
+﻿@using Erp.Areas.Hrm
+@using ErpSystem
+@{
+    HrmUtility permisionUtils = (HrmUtility)ViewBag.PeremissionUtils;
+    LoginUser currentUser = (LoginUser)ViewBag.CurrentUser;
+    GeneralLogInSetup generalLogInSetup = (GeneralLogInSetup)ViewBag.GeneralSetup;
+    var sessionData = (SessionData)ViewBag.SessionData;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>@Utility.ProductName - Unauthorized Access</title>
+    <partial name="common.css" />
+</head>
+<body>
+    <div class="app-admin-wrap layout-sidebar-large">
+        <div class="main-header" style="height:80px;">
+            <a class="logo" href="@Url.Action("modules", "user",new { area = ""})">
+                <img src="~/common/images/app.ico" alt="">
+            </a>
+            <div class="d-flex align-items-center">
+                <h1>@sessionData.CurrentOffice.Name</h1>
+            </div>
+            <div style="margin: auto"></div>
+            <partial name="user.nav" />
+        </div>
+        <div class="main-content-wrap sidenav-open d-flex flex-column" style="margin-top:80px; padding:20px;background-color:#6d6b69;width:100%;background-image:url(/common/images/hospital.jpg); background-position: center center;background-repeat: no-repeat;background-size: cover;">
+            <div class="row">
+                <div class="offset-3 col-lg-6">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div  style="text-align:center;padding-top:185px;">
+                                <h1 style="color:#fff">
+                                        <strong class="unauthorized-title">Unauthorized !</strong> <br /> You have no permission to access.
+                                </h1>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div work-space></div>
+        </div>
+    </div>
+    <partial name="common.js" />
+</body>
+</html>

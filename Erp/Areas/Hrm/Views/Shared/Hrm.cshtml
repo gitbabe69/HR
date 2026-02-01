@@ -1,0 +1,248 @@
+﻿@using Erp.Areas.Hrm
+@using ErpSystem
+@using Microsoft.AspNetCore.Mvc.Localization
+@using System.Text.Json
+@inject IViewLocalizer Localizer
+@{
+    var SAId = Utility.SecurityAuditId;
+    HrmUtility permisionUtils = (HrmUtility)ViewBag.PeremissionUtils;
+    LoginUser currentUser = (LoginUser)ViewBag.CurrentUser;
+    var sessionData = (SessionData)ViewBag.SessionData;
+    var currentOffice = sessionData.CurrentOffice;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    @* <title>@Utility.ProductName - @Utility.GetCompanyName</title> *@
+    <title>@Utility.ProductName - Hrm</title>
+
+	<partial name="common.css" />
+	<link href="~/common/calendar.css" rel="stylesheet" />
+    <link href="~/hrm/hrm.css" rel="stylesheet" />
+</head>
+<body>
+
+    <div class="loader">
+        <img src="~/common/images/loading.svg" />
+    </div>
+    <div class="app-admin-wrap layout-sidebar-large">
+        <div class="main-header">
+            <div class="logo">
+                <a class="logo" data-nav="@string.Format("{0}", @permisionUtils.HasPermission(EHrmPermission.Administrator) || @permisionUtils.HasPermission(EHrmPermission.OfficeAdministrator) ? "dashboard" : "employee-dashboard")">
+                    @*<a class="logo" href="@Url.Action("index","home",new { area="hrm"})">*@
+                    <img id="companyLogo" />
+                    @* <img src="@sessionData.GeneralLogInTitle.CompanyLogo" /> *@
+
+                </a>
+            </div>
+            <div class="menu-toggle">
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+            <div class="d-flex align-items-center">
+                @* <h1>@ErpSystem.SessionData.GeneralLogInTitle.Title @Localizer["Human Resource Management System"]</h1> *@
+                <h1>@sessionData.GeneralLogInTitle.Title @Localizer["Human Resource Management System"]</h1>
+            </div>
+            <div style="margin: auto"></div>
+            @*<div class=" align-items-end" style="align-content:end;margin:auto">
+                    <a class="text-muted" href="#" onclick="supportContact()" style="cursor:pointer">
+                        <b>
+                            <i class="fas fa-headset"></i> सपोट सम्पर्क नम्बर
+                        </b>
+                    </a>
+                </div>*@
+            <a class="text-muted" href="#" onclick="supportContact()" style="cursor:pointer">
+                <b>
+                    <i class="fas fa-headset"></i> सपोट सम्पर्क नम्बर
+                </b>
+            </a>
+            <partial name="user.nav" />
+        </div>
+        <!-- header top menu end -->
+        @*<partial name="hrm.nav.left" />*@
+        <div id="navLeft"></div>
+        <div class="main-content-wrap sidenav-open d-flex flex-column">
+            <div data-area="page-title" class="page-title">
+                <div class="breadcrumb">
+                    <h1 data-title></h1>
+                </div>
+            </div>
+            <input type="hidden" id="CurrentUser" value="currentUser.CurrentUser.Id" />
+            <div data-area="work-space" work-space>
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="Model" tabindex="-1" role="dialog" aria-labelledby="ModelTitle" aria-hidden="true">
+        <div class="modal-dialog " role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ModelTitle">Modal title</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body"></div>
+
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="amcModal" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="amcModal" aria-hidden="true" style="z-index:99999999999; ">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header" style="display:block">
+                    @*<h5 class="modal-title text-center" id="exampleModalLabel"><span id="modal-countdown" ></span></h5>*@
+                    <h5 class="modal-title text-center" id="exampleModalLabel">
+                        I will close in
+                        <strong id="modal-countdown" style="display: inline-block; margin: 0; padding: 2px 5px; border-radius: 3px; background-color: #eaeaea; color: #b9316f; font-weight: 600;"></strong>
+                        seconds
+                    </h5>
+                    @*<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>*@
+                </div>
+                <div class="modal-body amcMessage">
+
+                </div>
+                @*<div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">बन्द गर्नुहोस्</button>
+                    </div>*@
+            </div>
+        </div>
+    </div>
+    <script>
+     
+        window.appConfig = {
+            tenantName: '@ViewBag.TenantName'
+        };
+        window.getFinalfilePath= function(filePath){
+            const   tenant  =  '@(ViewBag.TenantName ?? "")';
+            if (!filePath) return "/common/images/user-image.png";
+           if (filePath.startsWith("/MultiUpload")){
+               return filePath;
+           } 
+            if (filePath.startsWith("/Uploads")) {
+                return `/MultiUpload/${tenant}${filePath}`;
+            }
+            return filePath;
+        };
+    </script>
+    <script>
+        var currentCulture = "@System.Globalization.CultureInfo.CurrentCulture.Name";
+    </script>
+    <script>
+        let isAudit = "@(SAId != null &&  currentUser.Id == Int32.Parse(SAId))";
+    </script>
+
+    <partial name="common.js" />
+    <partial name="hrm.js" />
+
+    
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            common.displayMessage("@TempData["Success"]");
+        </script>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            common.displayError("@TempData["Error"]");
+        </script>
+    }
+   
+    <script>
+        const rawPath = '@sessionData.GeneralLogInTitle.CompanyLogo';
+        const finalPath = window.getFinalfilePath(rawPath);
+        document.getElementById("companyLogo").src = finalPath;
+    </script>
+
+
+    <script>
+        currentversion =  "@Utility.CurrentVersion";
+        const StoredVersion =  localStorage.getItem("AppVersion");
+
+        if(!StoredVersion){
+            localStorage.clear();
+            localStorage.setItem("AppVersion", currentversion);
+        }else if(StoredVersion !== currentversion){
+            localStorage.clear();
+            localStorage.setItem("AppVersion", currentversion);
+        } 
+
+    </script>
+    <script>
+	 
+        $.ajax({
+            url: rootPath + "hrm/home/navigation",
+            success: function (result) {
+                $("#navLeft").html(result);
+                $('[data-perfect-scrollbar]').each(function (index) {
+                    var $el = $(this);
+                    var ps = new PerfectScrollbar(this, {
+                        suppressScrollX: $el.data('suppress-scroll-x'),
+                        suppressScrollY: $el.data('suppress-scroll-y')
+                    });
+                });
+
+                init_sidebar();
+                common.manageHistory();
+            }
+        })
+
+        $.ajax({
+            url: rootPath + "hrm/home/apiCall",
+            success: function (result) {
+                sessionStorage.setItem('IsPaused', result.IsPaused);
+                sessionStorage.setItem('Message', result.Message);
+                //var isPopedUp = sessionStorage.getItem('IsPopedUp') || "false";
+                //if (result.IsPaused === false && isPopedUp === "false") {
+                //    if (result.Message === "" || result.Message === null) {
+                //        sessionStorage.setItem('IsPaused', result.IsPaused);
+                //        sessionStorage.setItem('Message', result.Message);
+                //        $("#amcModal").modal('hide');
+                //    }
+                //    else {
+                //        $("#amcModal").modal('show');
+                //        $(".amcMessage").html(result.Message);
+                //        sessionStorage.setItem('IsPaused', result.IsPaused);
+                //        sessionStorage.setItem('Message', result.Message);
+
+                //        var timeleft = 30;
+                //        var downloadTimer = setInterval(function () {
+                //            timeleft--;
+                //            $("#amcModal").find("#modal-countdown").text(`I will close in  ${timeleft} seconds`);
+                //            if (timeleft <= 0)
+                //                clearInterval(downloadTimer);
+                //        }, 1000);
+
+                //        setTimeout(function () {
+                //            sessionStorage.setItem('IsPopedUp', 'true');
+                //            $("#amcModal").modal('hide');
+                //        }, 30000)
+
+                //    }
+                //}
+                //else {
+                //    sessionStorage.removeItem('Message');
+                //    sessionStorage.removeItem('IsPaused');
+                //}
+            }
+        });
+
+        let uavatar = getFinalfilePath($("#userDropdown").attr("src"));
+        $("#userDropdown").attr("src", uavatar);
+
+    </script>
+
+    <script>
+        rptfootNames.printName = "@currentUser.Name";
+        rptfootNames.printDesignation = "@currentUser.CurrentEmployeeDesignation";
+    </script>
+</body>
+</html>

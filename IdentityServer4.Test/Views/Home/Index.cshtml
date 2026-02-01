@@ -1,0 +1,30 @@
+@model IEnumerable<IdentityServer4.EntityFramework.Entities.Client>
+@{ var version = typeof(IdentityServer4.Hosting.IdentityServerMiddleware).Assembly.GetName().Version.ToString(); }
+
+<p>Welcome to the office automation system. Select the module.</p>
+<div class="row">
+    <div class="col-md-3">
+        <div class="card card-icon">
+            <div class="card-body text-center">
+                <img src="~/images/icons/user.png" height="60" />
+                <p class="text-18 mt-2 mb-1">User Management</p>
+                <p class="text-muted text-danger mb-2">&nbsp;</p>
+                <a href="@Url.Action("register", "account")" class="product-link"></a>
+            </div>
+        </div>
+    </div>
+    @foreach (var item in Model)
+    {
+        <div class="col-md-3 mb-2">
+            <div class="card card-icon">
+                <div class="card-body text-center">
+                    <img src="@item.LogoUri" height="60" />
+                    <p class="text-18 mt-2 mb-1">@item.ClientName</p>
+                    <p class="text-muted text-danger mb-2">@item.Description</p>
+                    <a href="@item.ClientUri" class="product-link"></a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+

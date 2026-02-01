@@ -1,0 +1,3895 @@
+
+IF NOT EXISTS ( SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'VisitApplication' AND TABLE_SCHEMA = 'dbo' AND COLUMN_NAME = 'VisitVehicleChar')
+BEGIN
+ALTER TABLE VisitApplication ADD VisitVehicleChar NVARCHAR(50) NULL;
+ Execute sp_executesql  N'UPDATE VisitApplication SET VisitVehicleChar = ''['' + CAST(VisitVehicle AS NVARCHAR(50)) + '']'' WHERE VisitVehicle IS NOT NULL;'
+END
+
+
+IF NOT EXISTS ( SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'VisitApplication' AND TABLE_SCHEMA = 'dbo' AND COLUMN_NAME = 'VisitVehicleOther' )
+BEGIN
+ALTER TABLE VisitApplication ADD VisitVehicleOther NVARCHAR(400) NULL;
+END
+
+
+
+
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Employee' and TABLE_SCHEMA='dbo' and COLUMN_NAME='BankId')
+begin
+	alter table Employee add BankId int 
+end
+
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Employee' and TABLE_SCHEMA='dbo' and COLUMN_NAME='BankAC')
+begin
+	alter table Employee add BankAC nvarchar(100) 
+end
+
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Employee' and TABLE_SCHEMA='dbo' and COLUMN_NAME='PANNo')
+begin
+	alter table Employee add PANNo nvarchar(100) 
+end
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Employee' and TABLE_SCHEMA='dbo' and COLUMN_NAME='IsImpaired')
+begin
+	alter table dbo.Employee add IsImpaired bit NOT NULL  constraint DF_Employee_IsImpaired default (0);
+end
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Holiday' and TABLE_SCHEMA='dbo' and COLUMN_NAME='IsImpaired')
+begin
+	alter table dbo.Holiday add IsImpaired bit NOT NULL  constraint DF_Holiday_IsImpaired default (0);
+end
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Holiday' and TABLE_SCHEMA='dbo' and COLUMN_NAME='DepartmentId')
+begin
+	alter table dbo.Holiday add DepartmentId nvarchar(500) NOT NULL  constraint DF_Holiday_DepartmentId default ('[0]');
+end
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='EmployeeOffice' and TABLE_SCHEMA='dbo' and COLUMN_NAME='OneTimeAttendance')
+begin
+	alter table dbo.EmployeeOffice add OneTimeAttendance bit NOT NULL default (0);
+end
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Shift' and TABLE_SCHEMA='dbo' and COLUMN_NAME='IsMultiDay')
+begin
+	alter table dbo.[Shift] add IsMultiDay bit NOT NULL default (0);
+end
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Event] WHERE [Name] = 'Resignation')
+BEGIN
+    INSERT INTO [dbo].[Event] ([Id], [Name])
+    VALUES (12, 'Resignation');
+END
+
+
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.TABLES where TABLE_SCHEMA='dbo' and TABLE_NAME='Bank')
+begin
+create table Bank(
+	Id int primary key identity(1,1),
+	Name nvarchar(255) not null,
+	CreatedDate Datetime not null default getdate(),
+	CreatedBy int not null,
+	ModifiedDate datetime,
+	ModifiedBy int,
+	IsDeleted bit not null default 0
+)
+end
+
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='office' and TABLE_SCHEMA='dbo' and COLUMN_NAME='Departments')
+begin
+	alter table office add Departments nvarchar(100)
+end
+
+
+IF NOT EXISTS (select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Permission' and TABLE_SCHEMA='dbo' and COLUMN_NAME='DisplayOrder')
+begin
+	alter table Permission add DisplayOrder float not null default 1	
+end
+
+
+--------------------------------------------------------- Non Clustered Index for Searching-------------------------------------------------------
+-- WorkingDeviceData
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes 
+    WHERE name = 'IDX_WorkingDeviceData_EmpDate' 
+      AND object_id = OBJECT_ID('dbo.WorkingDeviceData')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IDX_WorkingDeviceData_EmpDate
+    ON dbo.WorkingDeviceData (EmployeeId, DateTime, OfficeId);
+END
+
+-- LeaveApplication
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes 
+    WHERE name = 'IDX_LeaveApplication_EmpDate' 
+      AND object_id = OBJECT_ID('dbo.LeaveApplication')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IDX_LeaveApplication_EmpDate
+    ON dbo.LeaveApplication (EmployeeId, DateFrom, DateTo, OfficeId, IsHalfDay);
+END
+
+-- VisitApplication
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes 
+    WHERE name = 'IDX_VisitApplication_EmpDate' 
+      AND object_id = OBJECT_ID('dbo.VisitApplication')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IDX_VisitApplication_EmpDate
+    ON dbo.VisitApplication (EmployeeId, DateFrom, DateTo, OfficeId);
+END
+
+-- FieldApplication
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes 
+    WHERE name = 'IDX_FieldApplication_EmpDate' 
+      AND object_id = OBJECT_ID('dbo.FieldApplication')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IDX_FieldApplication_EmpDate
+    ON dbo.FieldApplication (EmployeeId, FieldDate, OfficeId);
+END
+
+-- Holiday
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes 
+    WHERE name = 'IDX_Holiday_Date_Status' 
+      AND object_id = OBJECT_ID('dbo.Holiday')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IDX_Holiday_Date_Status
+    ON dbo.Holiday (FromDate, ToDate, Status);
+END
+
+-- EmployeeOffice
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes 
+    WHERE name = 'IDX_EmployeeOffice_EmpDate' 
+      AND object_id = OBJECT_ID('dbo.EmployeeOffice')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IDX_EmployeeOffice_EmpDate
+    ON dbo.EmployeeOffice (EmployeeId, ServiceDate DESC);
+END
+
+-- DutyRoster
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes 
+    WHERE name = 'IDX_DutyRoster_EmpDate' 
+      AND object_id = OBJECT_ID('dbo.DutyRoster')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IDX_DutyRoster_EmpDate
+    ON dbo.DutyRoster (EmployeeId, [Date]);
+END
+
+-- DayOff
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes 
+    WHERE name = 'IDX_DayOff_EmpDate' 
+      AND object_id = OBJECT_ID('dbo.DayOff')
+)
+BEGIN
+    CREATE NONCLUSTERED INDEX IDX_DayOff_EmpDate
+    ON dbo.DayOff (EmployeeId, [Date]);
+END
+
+
+--------------------------------------------------- CREATE TABLE QUERY ---------------------------------------------------
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'EmployeeOfficeAddition')
+BEGIN
+	CREATE TABLE [dbo].[EmployeeOfficeAddition](
+		Id INT PRIMARY KEY IDENTITY(1,1),
+		EmployeeId INT not NULL,
+		DecisionDate DATE NULL,
+		ServiceDate DATE not NULL,
+		OfficeId INT NULL,
+		DepartmentId INT NULL,
+		LevelId INT NULL,
+		DesignationId INT NULL,
+		ServiceTypeId INT NULL,
+		DarbandiServiceId INT NULL,
+		DarbandiGroupId INT NULL,
+		OfficeName NVARCHAR(100) NULL,
+		DepartmentName NVARCHAR(100) NULL,
+		LevelName NVARCHAR(100) NULL,
+		DesignationName NVARCHAR(100) NULL,
+		ServiceTypeName NVARCHAR(100) NULL,
+		CreatedBy INT NULL,
+		CreatedDate DATETIME NULL,
+		ModifiedBy INT NULL,
+		ModifiedDate DATETIME NULL
+	) ON [PRIMARY]
+END;
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'EmployeeOfficeLog')
+BEGIN
+	CREATE TABLE [dbo].[EmployeeOfficeLog](
+		[Id] [int] NOT NULL,
+		[EmployeeId] [int] NOT NULL,
+		[DecisionDate] [date] NULL,
+		[ServiceDate] [date] NOT NULL,
+		[OfficeId] [int] NULL,
+		[DepartmentId] [int] NULL,
+		[LevelId] [int] NULL,
+		[DesignationId] [int] NULL,
+		[ServiceTypeId] [int] NULL,
+		[DarbandiServiceId] [int] NULL,
+		[DarbandiGroupId] [int] NULL,
+		[OfficeName] [nvarchar](100) NULL,
+		[DepartmentName] [nvarchar](100) NULL,
+		[LevelName] [nvarchar](100) NULL,
+		[DesignationName] [nvarchar](100) NULL,
+		[ServiceTypeName] [nvarchar](100) NULL,
+		[DarbandiServiceName] [nvarchar](100) NULL,
+		[DarbandiGroupName] [nvarchar](100) NULL,
+		[RollNo] [int] NULL,
+		[Remarks] [nvarchar](4000) NULL,
+		[Status] [int] NOT NULL,
+		[EventId] [int] NOT NULL,
+		[TransferId] [int] NULL,
+		[CreatedBy] [int] NOT NULL,
+		[CreatedDate] [datetime] NOT NULL,
+		[ModifiedBy] [int] NULL,
+		[ModifiedDate] [datetime] NULL,
+		[OldId] [int] NULL,
+		[DeletedBy] [INT] NULL
+	) ON [PRIMARY]
+END;
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'AttendanceRemark')
+BEGIN
+	CREATE TABLE [dbo].[AttendanceRemark](
+		[Id] [int] IDENTITY(1,1) NOT NULL,
+		[EmployeeId] [int] NOT NULL,
+		[AttendanceDate] [date] NOT NULL,
+		[InOutMode] [int] NOT NULL,
+		[Remarks] [nvarchar](4000) NOT NULL,
+		[CreatedDate] [datetime] NOT NULL,
+		[CreatedBy] [nvarchar](128) NOT NULL,
+	 CONSTRAINT [PK_AttendanceSummary] PRIMARY KEY CLUSTERED 
+	(
+		[Id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	) ON [PRIMARY]
+
+	ALTER TABLE [dbo].[AttendanceRemark] ADD  CONSTRAINT [DF_AttendanceRemark_CreatedDate]  DEFAULT (getdate()) FOR [CreatedDate]
+END;
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'EmailSetting')
+BEGIN
+	CREATE TABLE [dbo].[EmailSetting](
+		[Id] [int] IDENTITY(1,1) NOT NULL,
+		[SMTP] [nvarchar](50) NOT NULL,
+		[SMTPPort] [int] NOT NULL,
+		[SMTPSender] [nvarchar](50) NOT NULL,
+		[SMTPPassword] [nvarchar](50) NOT NULL,
+		[SMTPSenderDisplayName] [nvarchar](50) NOT NULL,
+		[EmailHeader] [nvarchar](max) NULL,
+		[EmailFooter] [nvarchar](max) NULL,
+	 CONSTRAINT [PK_EmailSetting] PRIMARY KEY CLUSTERED 
+	(
+		[Id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+END;
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'EmployeeOfficeLog')
+BEGIN
+	CREATE TABLE [dbo].[EmployeeOfficeLog](
+		[Id] [int] NOT NULL,
+		[EmployeeId] [int] NOT NULL,
+		[DecisionDate] [date] NULL,
+		[ServiceDate] [date] NOT NULL,
+		[OfficeId] [int] NULL,
+		[DepartmentId] [int] NULL,
+		[LevelId] [int] NULL,
+		[DesignationId] [int] NULL,
+		[ServiceTypeId] [int] NULL,
+		[DarbandiServiceId] [int] NULL,
+		[DarbandiGroupId] [int] NULL,
+		[OfficeName] [nvarchar](100) NULL,
+		[DepartmentName] [nvarchar](100) NULL,
+		[LevelName] [nvarchar](100) NULL,
+		[DesignationName] [nvarchar](100) NULL,
+		[ServiceTypeName] [nvarchar](100) NULL,
+		[DarbandiServiceName] [nvarchar](100) NULL,
+		[DarbandiGroupName] [nvarchar](100) NULL,
+		[RollNo] [int] NULL,
+		[Remarks] [nvarchar](4000) NULL,
+		[Status] [int] NOT NULL,
+		[EventId] [int] NOT NULL,
+		[TransferId] [int] NULL,
+		[CreatedBy] [int] NOT NULL,
+		[CreatedDate] [datetime] NOT NULL,
+		[ModifiedBy] [int] NULL,
+		[ModifiedDate] [datetime] NULL,
+		[OldId] [int] NULL,
+		[DeletedBy] [int] NULL
+	) ON [PRIMARY]
+END;
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'EmployeeRamana')
+BEGIN
+	CREATE TABLE [dbo].[EmployeeRamana](
+		[Id] [int] IDENTITY(1,1) NOT NULL,
+		[EmployeeId] [int] NOT NULL,
+		[RamanaDate] [date] NOT NULL,
+		[Salary] [decimal](18, 2) NOT NULL,
+		[SalaryIncrement] [decimal](18, 2) NOT NULL,
+		[GradeIncrementMonth] [int] NOT NULL,
+		[ExpensesAllowance] [decimal](18, 2) NOT NULL,
+		[SalaryAllowanceDate] [date] NOT NULL,
+		[ProvidentFundDeductionDate] [date] NOT NULL,
+		[TermInsuranceDeductionDate] [date] NOT NULL,
+		[DressAllowance] [decimal](18, 0) NULL,
+		[TreatmentAllowance] [decimal](18, 2) NULL,
+		[TransferDailyVisitAllowance] [decimal](18, 2) NULL,
+		[Tax] [decimal](18, 2) NULL,
+		[SignedBy] [int] NOT NULL,
+		[ChallaniNo] [nvarchar](100) NOT NULL,
+		[PatraDate] [date] NOT NULL,
+		[EmployeeDesignation] [nvarchar](100) NULL,
+		[Status] [int] NOT NULL,
+	 CONSTRAINT [PK_Ramana] PRIMARY KEY CLUSTERED 
+	(
+		[Id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	) ON [PRIMARY]
+
+	ALTER TABLE [dbo].[EmployeeRamana] ADD  CONSTRAINT [DF_EmployeeRamana_Status]  DEFAULT ((1)) FOR [Status]
+END;
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'SendEmailMultiple')
+BEGIN
+	CREATE TABLE [dbo].[SendEmailMultiple](
+		[Id] [int] IDENTITY(1,1) NOT NULL,
+		[Email] [nvarchar](50) NULL,
+		[Subject] [nvarchar](400) NULL,
+		[Body] [nvarchar](max) NULL,
+		[MobileNo] [nvarchar](50) NULL,
+		[Status] [int] NOT NULL,
+		[SentTries] [int] NOT NULL,
+		[Type] [nvarchar](50) NOT NULL,
+	 CONSTRAINT [PK_SendEmailMultiple] PRIMARY KEY CLUSTERED 
+	(
+		[Id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+
+	ALTER TABLE [dbo].[SendEmailMultiple] ADD  CONSTRAINT [DF_SendEmailMultiple_Status]  DEFAULT ((0)) FOR [Status]
+
+	ALTER TABLE [dbo].[SendEmailMultiple] ADD  CONSTRAINT [DF_SendEmailMultiple_SentTries]  DEFAULT ((0)) FOR [SentTries]
+END;
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'Training')
+BEGIN
+	CREATE TABLE [dbo].[Training](
+		[Id] [int] IDENTITY(1,1) NOT NULL,
+		[Name] [nvarchar](400) NOT NULL,
+		[Organizer] [nvarchar](400) NOT NULL,
+		[DateFrom] [date] NOT NULL,
+		[DateTo] [date] NOT NULL,
+		[Trainer] [nvarchar](400) NOT NULL,
+		[Place] [nvarchar](400) NOT NULL,
+		[DepartmentId] [int] NOT NULL,
+		[Status] [int] NOT NULL,
+		[CreatedBy] [int] NOT NULL,
+		[CreatedDate] [datetime] NOT NULL,
+		[ModifiedBy] [int] NULL,
+		[ModifiedDate] [datetime] NULL,
+	 CONSTRAINT [PK_Training] PRIMARY KEY CLUSTERED 
+	(
+		[Id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	) ON [PRIMARY]
+
+	ALTER TABLE [dbo].[Training] ADD  CONSTRAINT [DF_Training_Status]  DEFAULT ((1)) FOR [Status]
+
+	ALTER TABLE [dbo].[Training] ADD  CONSTRAINT [DF_Training_CreatedDate]  DEFAULT (getdate()) FOR [CreatedDate]
+END;
+
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'TrainingCategory')
+BEGIN
+	CREATE TABLE [dbo].[TrainingCategory](
+		[Id] [int] IDENTITY(1,1) NOT NULL,
+		[Name] [nvarchar](50) NOT NULL,
+		[Status] [int] NOT NULL,
+		[CreatedBy] [int] NOT NULL,
+		[CreatedDate] [datetime] NOT NULL,
+		[ModifiedBy] [int] NULL,
+		[ModifiedDate] [datetime] NULL,
+	 CONSTRAINT [PK_TrainingCategory] PRIMARY KEY CLUSTERED 
+	(
+		[Id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	) ON [PRIMARY]
+
+	ALTER TABLE [dbo].[TrainingCategory] ADD  CONSTRAINT [DF_TrainingCategory_Status]  DEFAULT ((1)) FOR [Status]
+	ALTER TABLE [dbo].[TrainingCategory] ADD  CONSTRAINT [DF_TrainingCategory_CreatedDate]  DEFAULT (getdate()) FOR [CreatedDate]
+END;
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'TrainingDetails')
+BEGIN
+	CREATE TABLE [dbo].[TrainingDetails](
+		[Id] [int] IDENTITY(1,1) NOT NULL,
+		[TrainingId] [int] NOT NULL,
+		[Name] [nvarchar](200) NOT NULL,
+		[GenderId] [int] NOT NULL,
+		[Designation] [nvarchar](200) NULL,
+		[Address] [nvarchar](max) NULL,
+		[DistrictId] [int] NULL,
+		[Source] [nvarchar](200) NULL,
+		[Status] [int] NOT NULL,
+		[CreatedBy] [int] NOT NULL,
+		[CreatedDate] [datetime] NOT NULL,
+		[ModifiedBy] [int] NULL,
+		[ModifiedDate] [datetime] NULL,
+	 CONSTRAINT [PK_TrainingDetails] PRIMARY KEY CLUSTERED 
+	(
+		[Id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+
+	ALTER TABLE [dbo].[TrainingDetails] ADD  CONSTRAINT [DF_TrainingDetails_Status]  DEFAULT ((1)) FOR [Status]
+	ALTER TABLE [dbo].[TrainingDetails] ADD  CONSTRAINT [DF_TrainingDetails_CreatedDate]  DEFAULT (getdate()) FOR [CreatedDate]
+	ALTER TABLE [dbo].[TrainingDetails]  WITH CHECK ADD  CONSTRAINT [FK_TrainingDetails_District] FOREIGN KEY([DistrictId])
+	REFERENCES [dbo].[District] ([Id])
+	ALTER TABLE [dbo].[TrainingDetails] CHECK CONSTRAINT [FK_TrainingDetails_District]
+	ALTER TABLE [dbo].[TrainingDetails]  WITH CHECK ADD  CONSTRAINT [FK_TrainingDetails_Training] FOREIGN KEY([TrainingId])
+	REFERENCES [dbo].[Training] ([Id])
+	ALTER TABLE [dbo].[TrainingDetails] CHECK CONSTRAINT [FK_TrainingDetails_Training]
+
+END;
+
+IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'AuditLog')
+BEGIN
+	CREATE TABLE [dbo].[AuditLog](
+		[Id] [int] IDENTITY(1,1) NOT NULL,
+		[LogType] [nvarchar](50) NOT NULL,
+		[DataId] [int] NOT NULL,
+		[Param1] [nvarchar](400) NOT NULL,
+		[Data] [nvarchar](max) NULL,
+		[LogDate] [datetime] NOT NULL,
+		[Action] [nvarchar](50) NOT NULL,
+		[UserId] [int] NOT NULL,
+		[Username] [nvarchar](100) NOT NULL,
+		[UserOffice] [nvarchar](100) NOT NULL,
+	 CONSTRAINT [PK_AuditLog] PRIMARY KEY CLUSTERED 
+	(
+		[Id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+
+	ALTER TABLE [dbo].[AuditLog] ADD  CONSTRAINT [DF_AuditLog_LogDate]  DEFAULT (getdate()) FOR [LogDate]
+
+END;
+
+--IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE Table_Name = 'AttendanceRemark')
+--BEGIN
+--
+--END;
+
+
+
+--------------------------------------------------- RENAME A TABLE ---------------------------------------------------
+
+
+IF EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'ForgetEntry')
+BEGIN
+	EXEC SP_RENAME 'ForgetEntry', 'ForgetEntryApplication';
+END
+
+
+
+--------------------------------------------------- ADD COLUMN IN THE TABLE ---------------------------------------------------
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Employee' AND  COLUMN_NAME = 'IsCAO')
+BEGIN
+	ALTER TABLE [dbo].[Employee] ADD IsCAO bit NOT NULL CONSTRAINT D_Employee_IsCAO DEFAULT (0) WITH VALUES
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'FieldApplication' AND  COLUMN_NAME = 'OfficeId')
+BEGIN
+	ALTER TABLE [dbo].[FieldApplication] ADD OfficeId INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'FieldApplication' AND  COLUMN_NAME = 'DocumentNo')
+BEGIN
+	ALTER TABLE [dbo].[FieldApplication] ADD DocumentNo INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'FieldApplication' AND  COLUMN_NAME = 'DisplayDocNo')
+BEGIN
+	ALTER TABLE [dbo].[FieldApplication] ADD DisplayDocNo Nvarchar(400) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ForgetEntryApplication' AND  COLUMN_NAME = 'OfficeId')
+BEGIN
+	ALTER TABLE [dbo].[ForgetEntryApplication] ADD OfficeId INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ForgetEntryApplication' AND  COLUMN_NAME = 'DocumentNo')
+BEGIN
+	ALTER TABLE [dbo].[ForgetEntryApplication] ADD DocumentNo INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ForgetEntryApplication' AND  COLUMN_NAME = 'DisplayDocNo')
+BEGIN
+	ALTER TABLE [dbo].[ForgetEntryApplication] ADD DisplayDocNo Nvarchar(400) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'LeaveApplication' AND  COLUMN_NAME = 'OfficeId')
+BEGIN
+	ALTER TABLE [dbo].[LeaveApplication] ADD OfficeId INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'LeaveApplication' AND  COLUMN_NAME = 'DocumentNo')
+BEGIN
+	ALTER TABLE [dbo].[LeaveApplication] ADD DocumentNo INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'LeaveApplication' AND  COLUMN_NAME = 'DisplayDocNo')
+BEGIN
+	ALTER TABLE [dbo].[LeaveApplication] ADD DisplayDocNo Nvarchar(400) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'LeaveApplication' AND  COLUMN_NAME = 'IsLeaveAppacceptByExec')
+BEGIN
+	ALTER TABLE [dbo].[LeaveApplication] ADD IsLeaveAppacceptByExec bit NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'VisitApplication' AND  COLUMN_NAME = 'OfficeId')
+BEGIN
+	ALTER TABLE [dbo].[VisitApplication] ADD OfficeId INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'VisitApplication' AND  COLUMN_NAME = 'DocumentNo')
+BEGIN
+	ALTER TABLE [dbo].[VisitApplication] ADD DocumentNo INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'VisitApplication' AND  COLUMN_NAME = 'DisplayDocNo')
+BEGIN
+	ALTER TABLE [dbo].[VisitApplication] ADD DisplayDocNo Nvarchar(400) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'VisitApplication' AND  COLUMN_NAME = 'VisitPlace')
+BEGIN
+	ALTER TABLE [dbo].[VisitApplication] ADD VisitPlace Nvarchar(400) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'VisitApplication' AND  COLUMN_NAME = 'VisitVehicle')
+BEGIN
+	ALTER TABLE [dbo].[VisitApplication] ADD VisitVehicle int NULL
+END
+
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Device' AND  COLUMN_NAME = 'Remarks')
+BEGIN
+	ALTER TABLE [dbo].[Device] ADD Remarks Nvarchar(500) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeOffice' AND  COLUMN_NAME = 'RollNo')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeOffice] ADD RollNo INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeOffice' AND  COLUMN_NAME = 'EmployeeTypeId')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeOffice] ADD EmployeeTypeId INT NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeOffice' AND  COLUMN_NAME = 'MotivationAllowanceEnabled')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeOffice] ADD MotivationAllowanceEnabled BIT NOT NULL CONSTRAINT D_EmployeeOffice_MotivationAllowanceEnabled DEFAULT (0) WITH VALUES
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeOffice' AND  COLUMN_NAME = 'OTEnabled')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeOffice] ADD OTEnabled BIT NOT NULL CONSTRAINT D_EmployeeOffice_OTEnabled DEFAULT (0) WITH VALUES
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeOffice' AND  COLUMN_NAME = 'OTEnabled')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeOffice] ADD OTEnabled BIT NOT NULL CONSTRAINT D_EmployeeOffice_OTEnabled DEFAULT (0) WITH VALUES
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeOffice' AND  COLUMN_NAME = 'Shift')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeOffice] ADD Shift nvarchar(100)
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'RequireCheckout')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD RequireCheckout Bit NOT NULL CONSTRAINT D_GlobalSetting_RequireCheckout DEFAULT (0) WITH VALUES
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsEmailNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsEmailNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsEmailNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsSMSNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsSMSNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsSMSNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsLeaveAndVisitPrintApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsLeaveAndVisitPrintApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsLeaveAndVisitPrintApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsSMSLeaveNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsSMSLeaveNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsSMSLeaveNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsSMSVisitNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsSMSVisitNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsSMSVisitNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsSMSFieldVisitNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsSMSFieldVisitNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsSMSFieldVisitNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsSMSForgetEntryNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsSMSForgetEntryNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsSMSForgetEntryNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsEmailLeaveNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsEmailLeaveNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsEmailLeaveNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsEmailVisitNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsEmailVisitNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsEmailVisitNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsEmailFieldVisitNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsEmailFieldVisitNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsEmailFieldVisitNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsEmailForgetEntryNotificationApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsEmailForgetEntryNotificationApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsEmailForgetEntryNotificationApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsRamanaApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsRamanaApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsRamanaApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsLeaveAsPerHolidayAttendance')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsLeaveAsPerHolidayAttendance BIT NOT NULL CONSTRAINT D_GlobalSetting_IsLeaveAsPerHolidayAttendance DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsPunchAsPerShiftTime')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsPunchAsPerShiftTime BIT NOT NULL CONSTRAINT D_GlobalSetting_IsPunchAsPerShiftTime DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsApplicationRequestManualMiti')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsApplicationRequestManualMiti BIT NOT NULL CONSTRAINT D_GlobalSetting_IsApplicationRequestManualMiti DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsApplicationReqtDayLimitApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsApplicationReqtDayLimitApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsApplicationReqtDayLimitApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsApplicationReqtFileCompulsory')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsApplicationReqtFileCompulsory BIT NOT NULL CONSTRAINT D_GlobalSetting_IsApplicationReqtFileCompulsory DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsRptWorkingHourSummaryApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsRptWorkingHourSummaryApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsRptWorkingHourSummaryApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsApplicationFileCompulsory')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsApplicationFileCompulsory BIT NOT NULL CONSTRAINT D_GlobalSetting_IsApplicationFileCompulsory DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsVisitApplicationPreviousYear')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsVisitApplicationPreviousYear BIT NOT NULL CONSTRAINT D_GlobalSetting_IsVisitApplicationPreviousYear DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GeneralSetting' AND  COLUMN_NAME = 'AppReqtDayLimit')
+BEGIN
+	ALTER TABLE [dbo].[GeneralSetting] ADD AppReqtDayLimit int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GeneralSetting' AND  COLUMN_NAME = 'MaxOTHoursInHoliday')
+BEGIN
+	ALTER TABLE [dbo].[GeneralSetting] ADD MaxOTHoursInHoliday decimal(6, 2) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GeneralSetting' AND  COLUMN_NAME = 'MaxOTHoursInNormalday')
+BEGIN
+	ALTER TABLE [dbo].[GeneralSetting] ADD MaxOTHoursInNormalday decimal(6, 2) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GeneralSetting' AND  COLUMN_NAME = 'MinExtraHourForOT')
+BEGIN
+	ALTER TABLE [dbo].[GeneralSetting] ADD MinExtraHourForOT decimal(6, 2) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GeneralSetting' AND  COLUMN_NAME = 'ApplyOTStrictRule')
+BEGIN
+	ALTER TABLE [dbo].[GeneralSetting] ADD ApplyOTStrictRule int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsCAOApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsCAOApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsCAOApplicable DEFAULT (0) WITH VALUES
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsMotivationPracticeApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsMotivationPracticeApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsMotivationPracticeApplicable DEFAULT (0) WITH VALUES
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GlobalSetting' AND  COLUMN_NAME = 'IsOvertimeApplicable')
+BEGIN
+	ALTER TABLE [dbo].[GlobalSetting] ADD IsOvertimeApplicable BIT NOT NULL CONSTRAINT D_GlobalSetting_IsOvertimeApplicable DEFAULT (0) WITH VALUES
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'LeaveType' AND  COLUMN_NAME = 'IsTotalAbsentApplicable')
+BEGIN
+    ALTER TABLE [dbo].[LeaveType] ADD IsTotalAbsentApplicable BIT NOT NULL  CONSTRAINT D_LeaveType_IsTotalAbsentApplicable DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'LeaveType' AND  COLUMN_NAME = 'IsCalculateAsPerDRNightShift')
+BEGIN
+	ALTER TABLE [dbo].[LeaveType] ADD IsCalculateAsPerDRNightShift BIT NOT NULL CONSTRAINT D_LeaveType_IsCalculateAsPerDRNightShift DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'LeaveType' AND  COLUMN_NAME = 'IsCalculateAsPerHolidayAttendance')
+BEGIN
+	ALTER TABLE [dbo].[LeaveType] ADD IsCalculateAsPerHolidayAttendance BIT NOT NULL CONSTRAINT D_LeaveType_IsCalculateAsPerHolidayAttendance DEFAULT (0) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'LeaveType' AND  COLUMN_NAME = 'CollapseAfterDayCount')
+BEGIN
+	ALTER TABLE [dbo].[LeaveType] ADD CollapseAfterDayCount INT 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Office' AND  COLUMN_NAME = 'Alias')
+BEGIN
+	ALTER TABLE [dbo].[office] ADD Alias NVARCHAR(400)  NULL 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Office' AND  COLUMN_NAME = 'RptRecommender')
+BEGIN
+	ALTER TABLE [dbo].[office] ADD RptRecommender NVARCHAR(400)  NULL 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Office' AND  COLUMN_NAME = 'RptRecommenderPost')
+BEGIN
+	ALTER TABLE [dbo].[office] ADD RptRecommenderPost NVARCHAR(400)  NULL 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Office' AND  COLUMN_NAME = 'RptApprover')
+BEGIN
+	ALTER TABLE [dbo].[office] ADD RptApprover NVARCHAR(400)  NULL 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Office' AND  COLUMN_NAME = 'RptApproverPost')
+BEGIN
+	ALTER TABLE [dbo].[office] ADD RptApproverPost NVARCHAR(400)  NULL 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Office' AND  COLUMN_NAME = 'MaxOTHoursInHoliday')
+BEGIN
+	ALTER TABLE [dbo].[office] ADD MaxOTHoursInHoliday decimal(6, 2) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Office' AND  COLUMN_NAME = 'MaxOTHoursInNormalday')
+BEGIN
+	ALTER TABLE [dbo].[office] ADD MaxOTHoursInNormalday decimal(6, 2) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Office' AND  COLUMN_NAME = 'MinExtraHourForOT')
+BEGIN
+	ALTER TABLE [dbo].[office] ADD MinExtraHourForOT decimal(6, 2) NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeDocument' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeDocument] ADD Status int NOT NULL CONSTRAINT DF_EmployeeDocument_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeDocument' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeDocument] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeDocument' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeDocument] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeDocument' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeDocument] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeEducation' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeEducation] ADD Status int NOT NULL CONSTRAINT DF_EmployeeEducation_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeEducation' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeEducation] ADD CreatedBy int NULL
+END
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeEducation' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeEducation] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_EmployeeEducation_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeEducation' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeEducation] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeEducation' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeEducation] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeFamily' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeFamily] ADD Status int NOT NULL CONSTRAINT DF_EmployeeFamily_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeFamily' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeFamily] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeFamily' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeFamily] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_EmployeeFamily_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeFamily' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeFamily] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeFamily' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeFamily] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeLeave' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeLeave] ADD Status int NOT NULL CONSTRAINT DF_EmployeeLeave_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeLeave' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeLeave] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeLeave' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeLeave] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_EmployeeLeave_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeLeave' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeLeave] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeLeave' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeLeave] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeRamana' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeRamana] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeRamana' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeRamana] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_EmployeeRamana_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeRamana' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeRamana] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeRamana' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeRamana] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeTraining' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeTraining] ADD Status int NOT NULL CONSTRAINT DF_EmployeeTraining_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeTraining' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeTraining] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeTraining' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeTraining] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_EmployeeTraining_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeTraining' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeTraining] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmployeeTraining' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmployeeTraining] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SmsSetting' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[SmsSetting] ADD Status int NOT NULL CONSTRAINT DF_SmsSetting_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SmsSetting' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[SmsSetting] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SmsSetting' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[SmsSetting] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_SmsSetting_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SmsSetting' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[SmsSetting] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SmsSetting' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[SmsSetting] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmailSetting' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[EmailSetting] ADD Status int NOT NULL CONSTRAINT DF_EmailSetting_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmailSetting' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmailSetting] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmailSetting' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmailSetting] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_EmailSetting_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmailSetting' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[EmailSetting] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'EmailSetting' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[EmailSetting] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'OrganizationStructure' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[OrganizationStructure] ADD Status int NOT NULL CONSTRAINT DF_OrganizationStructure_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'OrganizationStructure' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[OrganizationStructure] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'OrganizationStructure' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[OrganizationStructure] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_OrganizationStructure_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'OrganizationStructure' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[OrganizationStructure] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'OrganizationStructure' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[OrganizationStructure] ADD ModifiedDate datetime NULL
+END
+
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ShiftDutyRoster' AND  COLUMN_NAME = 'CreatedBy')
+BEGIN
+	ALTER TABLE [dbo].[ShiftDutyRoster] ADD CreatedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ShiftDutyRoster' AND  COLUMN_NAME = 'CreatedDate')
+BEGIN
+	ALTER TABLE [dbo].[ShiftDutyRoster] ADD CreatedDate datetime NOT NULL CONSTRAINT DF_ShiftDutyRoster_CreatedDate  DEFAULT (getdate())
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ShiftDutyRoster' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[ShiftDutyRoster] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ShiftDutyRoster' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[ShiftDutyRoster] ADD ModifiedDate datetime NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SmsGroupMember' AND  COLUMN_NAME = 'Status')
+BEGIN
+	ALTER TABLE [dbo].[SmsGroupMember] ADD Status int NOT NULL CONSTRAINT DF_SmsGroupMember_Status DEFAULT (1) WITH VALUES 
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SmsGroupMember' AND  COLUMN_NAME = 'ModifiedBy')
+BEGIN
+	ALTER TABLE [dbo].[SmsGroupMember] ADD ModifiedBy int NULL
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SmsGroupMember' AND  COLUMN_NAME = 'ModifiedDate')
+BEGIN
+	ALTER TABLE [dbo].[SmsGroupMember] ADD ModifiedDate datetime NULL
+END
+
+--------------------------------------------------- RENAME THE COLUMN OF A TABLE ---------------------------------------------------
+
+IF EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ShiftDutyRoster' AND  COLUMN_NAME = 'IsRotational')
+BEGIN
+	EXEC SP_RENAME 'ShiftDutyRoster.IsRotational', 'IsNight', 'COLUMN';
+END
+
+IF EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'smssetting' AND  COLUMN_NAME = 'ShortCode')
+BEGIN
+	EXEC SP_RENAME 'smssetting.ShortCode', 'ParameterTemplate', 'COLUMN';
+END
+
+IF EXISTS (SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Training' AND  COLUMN_NAME = 'TrainingCategoryId')
+BEGIN
+	EXEC SP_RENAME 'Training.TrainingCategoryId', 'DepartmentId', 'COLUMN';
+END
+
+--------------------------------------------------- INSERT DATA IN TABLE ---------------------------------------------------
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM [dbo].[Event] WHERE Id = 7)
+BEGIN
+	INSERT INTO [dbo].[Event] (Id,[Name]) VALUES(7,'Dismissed')
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM [dbo].[Event] WHERE Id = 8)
+BEGIN
+	INSERT INTO [dbo].[Event] (Id,[Name]) VALUES(8,'External Office')
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM [dbo].[Event] WHERE Id = 9)
+BEGIN
+	INSERT INTO [dbo].[Event] (Id,[Name]) VALUES(9,'Deactivate')
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM [dbo].[Event] WHERE Id = 10)
+BEGIN
+	INSERT INTO [dbo].[Event] (Id,[Name]) VALUES(10,'Contract End')
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM [dbo].[Event] WHERE Id = 11)
+BEGIN
+	INSERT INTO [dbo].[Event] (Id,[Name]) VALUES(11,'Re-Contract')
+END
+
+IF NOT EXISTS (SELECT TOP 1 1 FROM [dbo].[Permission] WHERE Id = 6)
+BEGIN
+	INSERT INTO [dbo].[Permission] (Id,[Name],DisplayName,Module) VALUES(6,'ReportManagement','Report Management','Report')
+END
+
+If not exists (Select Top 1 1 from Information_Schema.Tables where Table_Name = 'EmployeeType')
+Begin
+	CREATE TABLE [dbo].[EmployeeType](
+		[Id] [int] PRIMARY KEY NOT NULL,
+		[Name] [nvarchar](50) NOT NULL,
+		[IsDeleted] [bit] NULL
+	)
+
+	Exec('INSERT [dbo].[EmployeeType] ([Id], [Name], [IsDeleted]) VALUES (1, N''संघ'', 0)')
+	Exec('INSERT [dbo].[EmployeeType] ([Id], [Name], [IsDeleted]) VALUES (2, N''प्रदेश'', 0)')
+	Exec('INSERT [dbo].[EmployeeType] ([Id], [Name], [IsDeleted]) VALUES (3, N''स्थानीय'', 0)')
+	Exec('INSERT [dbo].[EmployeeType] ([Id], [Name], [IsDeleted]) VALUES (4, N''जिविस'', 0)')
+End
+
+
+
+--------------------------------------------------- DROP AND CREATE A TRIGGER  ---------------------------------------------------
+
+DROP TRIGGER IF EXISTS [dbo].[trgAfterInsertDeviceData]
+
+Execute sp_executesql N'
+	CREATE TRIGGER [dbo].[trgAfterInsertDeviceData]
+	   ON [dbo].[DeviceData]
+	FOR INSERT
+	AS 
+	BEGIN
+		DECLARE @OfficeId INT;
+		DECLARE @DeviceId INT;
+		DECLARE @IpAddress NVARCHAR(100);
+		DECLARE @EmployeeNo VARCHAR(100);
+		DECLARE @VerifyMode	INT;
+		DECLARE @InOutMode INT;
+		DECLARE @DateTime DATETIME;
+		DECLARE @EmployeeId	INT;
+
+		SELECT @OfficeId=i.OfficeId FROM inserted i;
+		SELECT @DeviceId=i.DeviceId FROM inserted i;
+		SELECT @IpAddress=i.IpAddress FROM inserted i;
+		SELECT @EmployeeNo=i.EmployeeNo FROM inserted i;
+		SELECT @VerifyMode=i.VerifyMode FROM inserted i;
+		SELECT @InOutMode=i.InOutMode FROM inserted i;
+		SELECT @DateTime=i.[DateTime] FROM inserted i;
+
+		-- Get EmployeeId base on Enrolment Number
+		SELECT @EmployeeId =(SELECT Id FROM dbo.Employee WHERE EmployeeNo = @EmployeeNo)
+
+		IF EXISTS (SELECT * FROM dbo.GlobalSetting WHERE IsPunchAsPerShiftTime = 1)
+			BEGIN
+				IF EXISTS (SELECT d.DeviceIp 
+								FROM dbo.Device AS d 
+									INNER JOIN dbo.Office AS o ON d.OfficeId = o.Id AND o.[Status] = 1
+									CROSS APPLY OPENJSON(o.[Shift]) AS os
+									INNER JOIN dbo.YearlyShift AS ys ON os.[value] = ys.ShiftId AND (@DateTime BETWEEN ys.[Start] AND ys.[End]) AND ys.[Status] = 1 
+									INNER JOIN dbo.Shifttime AS st ON ys.ShiftId = st.ShiftId AND [WeekDay] = DATEPART(WEEKDAY, @DateTime) AND 
+										(st.IsWeekOff = 1 OR (CAST(@DateTime AS time) < st.ShiftLateInAfter OR CAST(@DateTime AS time) > st.ShiftEarlyOutBefore ))
+								WHERE @DateTime >= d.LastImportDateTime AND d.Id = @DeviceId AND d.[Status] = 1)
+					BEGIN
+						INSERT INTO WorkingDeviceData (OfficeId, DeviceId, IpAddress, EmployeeId, EmployeeNo, VerifyMode, InOutMode, [Datetime])
+							VALUES(@OfficeId, @DeviceId, @IpAddress, @EmployeeId, @EmployeeNo, @VerifyMode, @InOutMode, @DateTime);
+					END
+			END
+		ELSE
+			BEGIN
+				INSERT INTO WorkingDeviceData (OfficeId, DeviceId, IpAddress, EmployeeId, EmployeeNo, VerifyMode, InOutMode, [Datetime])
+					VALUES(@OfficeId, @DeviceId, @IpAddress, @EmployeeId, @EmployeeNo, @VerifyMode, @InOutMode, @DateTime);
+			END
+	END
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_ForgetEntryApplication_OnInsert]
+
+Execute sp_executesql N'
+	CREATE Trigger ti_ForgetEntryApplication_OnInsert
+	On ForgetEntryApplication
+	After Insert, Update
+	As
+	Begin
+		Declare @data nvarchar(max),
+				@userId int,
+				@dataId int,
+				@param1 nvarchar(400),
+				@username nvarchar(100),
+				@userOffice nvarchar(100)
+
+
+		Select @data = (
+		Select e.Name as Employee, o.Name as Office,
+				DocumentNo, DisplayDocNo,
+				 Case When CheckType = 1 Then N''चेक ईन''
+						When CheckType = 2 Then N''चेक आउट''
+						When CheckType = 3 Then N''ब्रेक ईन''
+				 Else N''ब्रेक आउट'' End as EntryType,
+				 ForgotDate, dbo.fn_getMiti(ForgotDate) as ForgotMiti,
+				 ForgotTime, Subject, Remarks,
+				 er.Name as Recommender,
+				 Case When RecommendStatus = 1 Then ''Pending''
+						When RecommendStatus = 2 Then ''Approved''
+				 Else ''Reject'' End as RecommendStatus, 
+				 RecommendDate, dbo.fn_getMiti(RecommendDate) as RecommendMiti,
+				 RecommendRemarks,
+
+				 ea.Name as Approver,
+				 Case When ApprovedStatus = 1 Then ''Pending''
+						When ApprovedStatus = 2 Then ''Approved''
+				 Else ''Reject'' End as ApprovedStatus, 
+				 ApprovedDate, dbo.fn_getMiti(ApprovedDate) as ApprovedMiti,
+				 ApprovedRemarks, Attachment, 
+				 Case When i.Status = 1 Then ''Create'' Else ''Delete'' End as Status
+			from inserted i
+				inner join dbo.Employee e on i.EmployeeId = e.Id
+				inner join dbo.Office as o on i.OfficeId = o.Id
+				inner join dbo.Employee as er on i.RecommendBy = er.Id
+				left join dbo.Employee as ea on i.ApprovedBy = ea.Id
+			for Json Path)
+
+	
+		If exists (select top 1 1 from deleted)
+		Begin
+			Select @userId = u.Id, 
+				@username = IsNull(e.Name, u.UserName), 
+				@dataId = inserted.Id, 
+				@param1 = inserted.DisplayDocNo,
+				@userOffice = IsNull(o.Name,  ''N/A'')
+			from inserted
+				inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+				left join dbo.Employee as e on u.Id = e.Id
+				left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+				left join dbo.Office as o on eo.OfficeId = o.Id
+
+			Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+				Values (''ForgetEntryApplication'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+		End
+		Else 
+		Begin
+			Select @userId = u.Id, 
+				@username = IsNull(e.Name, u.UserName), 
+				@dataId = inserted.Id, 
+				@param1 = inserted.DisplayDocNo,
+				@userOffice = IsNull(o.Name,  ''N/A'')
+			from inserted
+				inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+				left join dbo.Employee as e on u.Id = e.Id
+				left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+				left join dbo.Office as o on eo.OfficeId = o.Id
+
+			Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+				Values (''ForgetEntryApplication'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+		End
+	
+	End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_LeaveApplication_OnInsert]
+
+Execute sp_executesql N'
+	CREATE Trigger ti_LeaveApplication_OnInsert
+	On LeaveApplication
+	After Insert, Update
+	As
+	Begin
+		Declare @data nvarchar(max),
+				@userId int,
+				@dataId int,
+				@param1 nvarchar(400),
+				@username nvarchar(100),
+				@userOffice nvarchar(100)
+
+	
+
+		Select @data = (
+		Select e.Name as Employee, o.Name as Office,
+				DocumentNo, DisplayDocNo,
+				 lt.[Name] as LeaveType,
+				 [Subject],[Remarks],
+				 dbo.fn_getMiti(DateFrom) as FromMiti,
+				 dbo.fn_getMiti(DateTo) as ToMiti,
+				 TotalDays,
+				 Case When IsHalfDay = 0 Then ''Full Day''
+					Else ''HalfDay'' End as DaysStatus, 
+				 er.Name as Recommender,
+				 Case When RecommendStatus = 1 Then ''Pending''
+						When RecommendStatus = 2 Then ''Approved''
+				 Else ''Reject'' End as RecommendStatus, 
+				 RecommendDate, dbo.fn_getMiti(RecommendDate) as RecommendMiti,
+				 RecommendRemarks,
+
+				 ea.Name as Approver,
+				 Case When ApprovedStatus = 1 Then ''Pending''
+						When ApprovedStatus = 2 Then ''Approved''
+				 Else ''Reject'' End as ApprovedStatus, 
+				 ApprovedDate, dbo.fn_getMiti(ApprovedDate) as ApprovedMiti,
+				 ApprovedRemarks, Attachment, 
+				 Case When i.Status = 1 Then ''Create'' Else ''Delete'' End as Status
+			from inserted i
+				inner join dbo.Employee e on i.EmployeeId = e.Id
+				inner join dbo.Office as o on i.OfficeId = o.Id
+				inner join dbo.LeaveType as lt on i.LeaveTypeId = lt.Id
+				inner join dbo.Employee as er on i.RecommendBy = er.Id
+				left join dbo.Employee as ea on i.ApprovedBy = ea.Id
+			for Json Path)
+
+	
+		If exists (select top 1 1 from deleted)
+		Begin
+			Select @userId = u.Id, 
+				@username = IsNull(e.Name, u.UserName), 
+				@dataId = inserted.Id, 
+				@param1 = inserted.DisplayDocNo,
+				@userOffice = IsNull(o.Name,  ''N/A'')
+			from inserted
+				inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+				left join dbo.Employee as e on u.Id = e.Id
+				left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+				left join dbo.Office as o on eo.OfficeId = o.Id
+
+			Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+				Values (''LeaveApplication'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+		End
+		Else 
+		Begin
+			Select @userId = u.Id, 
+				@username = IsNull(e.Name, u.UserName), 
+				@dataId = inserted.Id, 
+				@param1 = inserted.DisplayDocNo,
+				@userOffice = IsNull(o.Name,  ''N/A'')
+			from inserted
+				inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+				left join dbo.Employee as e on u.Id = e.Id
+				left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+				left join dbo.Office as o on eo.OfficeId = o.Id
+
+			Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+				Values (''LeaveApplication'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+		End
+	
+	End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_VisitApplication_OnInsert]
+
+Execute sp_executesql N'
+	CREATE Trigger ti_VisitApplication_OnInsert
+	On VisitApplication
+	After Insert, Update
+	As
+	Begin
+		Declare @data nvarchar(max),
+				@userId int,
+				@dataId int,
+				@param1 nvarchar(400),
+				@username nvarchar(100),
+				@userOffice nvarchar(100)
+
+	
+
+		Select @data = (
+		Select e.Name as Employee, o.Name as Office,
+				DocumentNo, DisplayDocNo,
+				 vt.[Name] as LeaveType,
+				 VisitArea, VisitPlace,
+				 Case When VisitVehicle = 1 Then N''सरकारी सवारी साधन''
+						When VisitVehicle = 2 Then N''सार्वजनिक बस / ट्याक्सी / जिप''
+						When VisitVehicle = 3 Then N''भाडामा लिएको''
+						When VisitVehicle = 4 Then N''हवाईजहाज''
+				 Else N''व्यक्तिगत सवारी साधन(कार/मोटरसाईकल)'' End as VisitVehicle, 
+				 [Subject], i.Remarks,
+				 dbo.fn_getMiti(DateFrom) as FromMiti,
+				 dbo.fn_getMiti(DateTo) as ToMiti,
+				 TotalDays,
+
+				 er.Name as Recommender,
+				 Case When RecommendStatus = 1 Then ''Pending''
+						When RecommendStatus = 2 Then ''Approved''
+				 Else ''Reject'' End as RecommendStatus, 
+				 RecommendDate, dbo.fn_getMiti(RecommendDate) as RecommendMiti,
+				 RecommendRemarks,
+
+				 ea.Name as Approver,
+				 Case When ApprovedStatus = 1 Then ''Pending''
+						When ApprovedStatus = 2 Then ''Approved''
+				 Else ''Reject'' End as ApprovedStatus, 
+				 ApprovedDate, dbo.fn_getMiti(ApprovedDate) as ApprovedMiti,
+				 ApprovedRemarks, Attachment, 
+				 Case When i.Status = 1 Then ''Create'' Else ''Delete'' End as Status
+			from inserted i
+				inner join dbo.Employee e on i.EmployeeId = e.Id
+				inner join dbo.Office as o on i.OfficeId = o.Id
+				inner join dbo.VisitType as vt on i.VisitTypeId = vt.Id
+				inner join dbo.Employee as er on i.RecommendBy = er.Id
+				left join dbo.Employee as ea on i.ApprovedBy = ea.Id
+			for Json Path)
+
+	
+		If exists (select top 1 1 from deleted)
+		Begin
+			Select @userId = u.Id, 
+				@username = IsNull(e.Name, u.UserName), 
+				@dataId = inserted.Id, 
+				@param1 = inserted.DisplayDocNo,
+				@userOffice = IsNull(o.Name,  ''N/A'')
+			from inserted
+				inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+				left join dbo.Employee as e on u.Id = e.Id
+				left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+				left join dbo.Office as o on eo.OfficeId = o.Id
+
+			Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+				Values (''VisitApplication'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+		End
+		Else 
+		Begin
+			Select @userId = u.Id, 
+				@username = IsNull(e.Name, u.UserName), 
+				@dataId = inserted.Id, 
+				@param1 = inserted.DisplayDocNo,
+				@userOffice = IsNull(o.Name,  ''N/A'')
+			from inserted
+				inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+				left join dbo.Employee as e on u.Id = e.Id
+				left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+				left join dbo.Office as o on eo.OfficeId = o.Id
+
+			Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+				Values (''VisitApplication'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+		End
+	
+	End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Employee_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Employee_OnInsert]
+On [dbo].[Employee]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+	
+	Select @data = (
+	Select	i.[Name] as EmployeeName, 
+			Case When Sex = 1 Then ''Male''
+				Else ''Female'' End as Gender, 
+			dbo.fn_getMiti(DateOfBirth) as DateOfBirth,
+			MaritalStatus, r.[Name] AS Religion, c.[Name] as Caste, photo,
+			employeeno, email, [address], p.[NameNp] AS Province, d.[NameNp] AS District, l.[NameNp] AS Localbody,
+			BloodGroup, PhoneNo, MobileNo, CitizenshipNo, cd.[NameNp] AS CitizenshipIssueDistrict, CitizenshipIssueDate,
+			EmployeeProvidentNo, CitizenInvestmentTrustNo, InsuranceNo, PassportNo, SSFNo , PISNo,
+			CASE WHEN i.[Role] = ''[1,2]'' THEN ''Recommender/Approval'' 
+					WHEN i.[Role] =''[1]'' THEN ''Recommender''
+					WHEN i.[Role] =''[2]'' THEN ''Approval''
+				ELSE ''N/A'' END AS [EmployeeRole], 
+			CASE WHEN IsDutyRosterApplied = 1 THEN ''Allow''
+				ELSE''Not Allow'' END AS DutyRoster,
+			CASE WHEN IsMultiOfficePunchApplied = 1 THEN ''Allow''
+				ELSE''Not Allow'' END AS MultiOffice,
+			Case When i.Status = 1 Then ''Active'' Else ''InActive'' End as Status
+		from inserted i
+			Left Join Religion as r on i.ReligionId = r.Id
+			Left Join Caste as c on i.CasteId = c.Id
+			Left Join Province as p on i.ProvinceId = p.Id
+			Left Join District as d on i.DistrictId = d.Id
+			Left Join LocalBody as l on i.LocalBodyId = l.Id
+			Left Join District as cd on i.CitizenshipIssueDistrictId = cd.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Employee'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Employee'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_EmployeeOffice_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_EmployeeOffice_OnInsert]
+On [dbo].[EmployeeOffice]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select	e.[Name] as EmployeeName, 
+			dbo.fn_getMiti(DecisionDate) as DecisionDate,
+			dbo.fn_getMiti(ServiceDate) as ServiceDate,
+			ISNULL(o.[Name],i.officeName) AS Office,
+			ISNULL(l.[Name],i.LevelName) AS [Level],
+			ISNULL(d.[Name],i.DesignationName) AS Designation,
+			ISNULL(st.[Name],i.ServiceTypeId) AS ServiceType,
+			ISNULL(dg.[Name],i.DarbandiGroupName) AS DarbandiGroup,
+			ISNULL(ds.[Name],i.DarbandiServiceName) AS DarbandiService,
+			RollNo, Remarks, 
+			Case When i.Status = 1 Then ''Active'' Else ''InActive'' End AS [Status],
+			et.[Name] as [EventType], tf.[Name] AS [TransferType]
+		from inserted i
+			INNER JOIN Employee as e on i.EmployeeId = e.Id
+			INNER JOIN [Event] as et ON i.EventId = et.Id
+			LEFT JOIN [Transfer] as tf ON i.TransferId = tf.Id
+			LEFT JOIN Office as o on i.OfficeId = o.Id
+			LEFT JOIN [Level] as l on i.LevelId = l.Id
+			LEFT JOIN Designation as d on i.DesignationId = d.Id
+			LEFT JOIN ServiceType as st on i.ServiceTypeId = st.Id
+			LEFT JOIN DarbandiGroup as dg on i.DarbandiGroupId = dg.Id
+			LEFT JOIN DarbandiService as ds on i.DarbandiServiceId = ds.Id
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Office Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeOffice'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Office Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeOffice'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_EmployeeOfficeLog_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_EmployeeOfficeLog_OnInsert]
+On [dbo].[EmployeeOfficeLog]
+After Insert
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select	e.[Name] as EmployeeName, 
+			dbo.fn_getMiti(DecisionDate) as DecisionDate,
+			dbo.fn_getMiti(ServiceDate) as ServiceDate,
+			ISNULL(o.[Name],i.officeName) AS Office,
+			ISNULL(l.[Name],i.LevelName) AS [Level],
+			ISNULL(d.[Name],i.DesignationName) AS Designation,
+			ISNULL(st.[Name],i.ServiceTypeId) AS ServiceType,
+			ISNULL(dg.[Name],i.DarbandiGroupName) AS DarbandiGroup,
+			ISNULL(ds.[Name],i.DarbandiServiceName) AS DarbandiService,
+			RollNo, Remarks, 
+			Case When i.Status = 1 Then ''Active'' Else ''InActive'' End AS [Status],
+			et.[Name] as [EventType], tf.[Name] AS [TransferType]
+		from inserted i
+			INNER JOIN Employee as e on i.EmployeeId = e.Id
+			INNER JOIN [Event] as et ON i.EventId = et.Id
+			LEFT JOIN [Transfer] as tf ON i.TransferId = tf.Id
+			LEFT JOIN Office as o on i.OfficeId = o.Id
+			LEFT JOIN [Level] as l on i.LevelId = l.Id
+			LEFT JOIN Designation as d on i.DesignationId = d.Id
+			LEFT JOIN ServiceType as st on i.ServiceTypeId = st.Id
+			LEFT JOIN DarbandiGroup as dg on i.DarbandiGroupId = dg.Id
+			LEFT JOIN DarbandiService as ds on i.DarbandiServiceId = ds.Id
+
+		for Json Path)
+
+	
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Office Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.DeletedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeOffice'', @dataId, @param1, @data, ''Delete'', @userId, @username, @userOffice)
+	
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_EmployeeDocument_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_EmployeeDocument_OnInsert]
+On [dbo].[EmployeeDocument]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select e.[Name] as Employee, title, [FileName], Extension,
+				(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+			inner join dbo.Employee e on i.EmployeeId = e.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Document Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeDocument'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Document Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeDocument'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_EmployeeEducation_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_EmployeeEducation_OnInsert]
+On [dbo].[EmployeeEducation]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select e.[Name] as Employee, q.[Name] as Qualification, Facalty, Institution, 
+			c.[Name] as Country, CompletionYear, d.[name] as Division,
+				(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+			INNER JOIN dbo.Employee e on i.EmployeeId = e.Id
+			INNER JOIN dbo.Qualification as q on i.QualificationId = q.Id
+			INNER JOIN dbo.Country AS c on i.CountryId = c.Id
+			INNER JOIN Division as d on i.DivisionId = d.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Education Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeEducation'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Education Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeEducation'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_EmployeeFamily_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_EmployeeFamily_OnInsert]
+On [dbo].[EmployeeFamily]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select e.[Name] as Employee, i.[Name] AS FamilyMemberName, i.Sex as Gender, 
+			r.[Name] as Relation,  Dob as DateOfBirth, q.[Name] as Qualification,
+			 i.ContactNo, (CASE WHEN IsEmergency = 1 THEN ''True'' ELSE ''False'' END ) as EmergencyContact,
+			  OtherDetail, (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+			INNER JOIN dbo.Employee e on i.EmployeeId = e.Id
+			INNER JOIN dbo.Qualification as q on i.QualificationId = q.Id
+			INNER JOIN dbo.Relation as r on i.RelationId = r.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Family Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeFamily'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Family Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeFamily'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_EmployeeRamana_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_EmployeeRamana_OnInsert]
+On [dbo].[EmployeeRamana]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select e.[Name] as Employee, dbo.fn_getMiti(RamanaDate) as RamanaMiti, salary, salaryIncrement,
+			dbo.fn_getNepaliMonth(GradeIncrementMonth) AS GradeIncrementMonth, [ExpensesAllowance],
+			 dbo.fn_getMiti(SalaryAllowanceDate) AS SalaryAllowanceMiti,
+			  dbo.fn_getMiti(ProvidentFundDeductionDate) AS ProvidentFundDeductionMiti,
+			   dbo.fn_getMiti(TermInsuranceDeductionDate) AS TermInsuranceDeductionMiti,
+			    DressAllowance, [TreatmentAllowance], [TransferDailyVisitAllowance], [Tax], 
+				 es.[Name] AS SignedBy, [ChallaniNo], dbo.fn_getMiti(PatraDate) AS PatraMiti,
+				  EmployeeDesignation, (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+			INNER JOIN dbo.Employee e on i.EmployeeId = e.Id
+			INNER JOIN dbo.Employee es on i.SignedBy = es.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Ramana Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeRamana'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Ramana Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeRamana'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_EmployeeTraining_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_EmployeeTraining_OnInsert]
+On [dbo].[EmployeeTraining]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select e.[Name] as Employee, i.[Name] AS TrainingName, i.[Type] as [Type] , 
+			 dbo.fn_getMiti(DateFrom) AS FromMiti,
+			  dbo.fn_getMiti(DateTo) AS ToMiti, [Description], Remarks,
+			    (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+			INNER JOIN dbo.Employee e on i.EmployeeId = e.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Training Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeTraining'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Employee Training Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmployeeTraining'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_AnnouncementAndNotice_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_AnnouncementAndNotice_OnInsert]
+On [dbo].[AnnouncementAndNotice]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  ISNULL(STUFF((SELECT  '', '' + o.[Name]
+				FROM OPENJSON(i.OfficeId) ano
+					LEFT JOIN Office o ON ano.[value] = o.Id            
+						FOR XML PATH('''')), 1, 1, ''''),''ALL'') AS OfficeName,
+			ISNULL(STUFF((SELECT  '', '' + e.[Name]
+				FROM OPENJSON(i.employeeId) ane
+					LEFT JOIN Employee e ON ane.[value] = e.Id            
+						FOR XML PATH('''')), 1, 1, ''''),''ALL'') AS EmployeeName,
+			 (CASE WHEN i.[Type] = 1 THEN ''Notice'' ELSE ''Announcement'' END ) as [Type],
+			  [Title], [Description],
+			    (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+			
+	for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Announcement And Notice Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''AnnouncementAndNotice'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Announcement And Notice Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''AnnouncementAndNotice'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Caste_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Caste_OnInsert]
+On [dbo].[Caste]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name],DisplayOrder,
+			    (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Caste Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Caste'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Caste Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Caste'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_DarbandiGroup_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_DarbandiGroup_OnInsert]
+On [dbo].[DarbandiGroup]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  i.[Name], i.Alias, ds.[Name] AS DarbandiService, i.DisplayOrder,
+			    (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+			INNER JOIN DarbandiService AS ds ON i.DarbandiServiceId = ds.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Darbandi Group Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''DarbandiGroup'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Darbandi Group Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''DarbandiGroup'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_DarbandiService_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_DarbandiService_OnInsert]
+On [dbo].[DarbandiService]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  i.[Name], i.Alias, i.DisplayOrder,
+			    (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Darbandi Service Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''DarbandiService'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Darbandi Service Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''DarbandiService'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Department_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Department_OnInsert]
+On [dbo].[Department]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  d.[Name] AS HeadDepartment, i.[Name], i.Alias, i.DisplayOrder, 
+			    (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+				Left join department as d on i.ParentId = d.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Department Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Department'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Department Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Department'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Designation_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Designation_OnInsert]
+On [dbo].[Designation]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  l.[Name] AS LevelName , i.[Name], i.Alias, i.DisplayOrder, 
+			    (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+				Left join [Level] as l on i.LevelId = l.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Designation Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Designation'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Designation Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Designation'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Device_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Device_OnInsert]
+On [dbo].[Device]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100),
+			@DefaultUId INT  = (SELECT Id From [user] where UserName = ''Softech Admin'')
+
+	
+
+	Select @data = (
+	Select  o.[Name] as office,  
+			(CASE WHEN i.DeviceType = 1 THEN ''Time Watch'' WHEN i.DeviceType = 2 THEN ''ZK Device'' 
+					WHEN i.DeviceType = 3 THEN ''Digicom'' ELSE ''AI Face'' END) AS DeviceType,
+		    i.LicenseNo, i.DeviceSerialNo, i.DeviceIp, i.[Port], i.DisplayOrder, i.Remarks, i.LastImportDateTime,
+			    (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+				inner join Office as o ON  i.OfficeId = o.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Device Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on u.Id = ISNULL(inserted.ModifiedBy, @DefaultUId)
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Device'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Device Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Device'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_EmailSetting_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_EmailSetting_OnInsert]
+On [dbo].[EmailSetting]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  SMTP, SMTPPort, [SMTPSender], SMTPPassword, SMTPSenderDisplayName, [EmailHeader], EmailFooter,
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''EmailSetting Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmailSetting'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''EmailSetting Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''EmailSetting'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_FiscalYear_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_FiscalYear_OnInsert]
+On [dbo].[FiscalYear]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name], dbo.fn_getMiti([start]) AS FromMiti, dbo.fn_getMiti([End]) AS ToMiti,
+			 (Case When i.IsActive = 1 Then ''Active'' Else ''Deactive'' End) AS ActiveStatus,
+			  (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''FiscalYear Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''FiscalYear'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''FiscalYear Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''FiscalYear'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Holiday_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Holiday_OnInsert]
+On [dbo].[Holiday]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  
+			ISNULL(STUFF((Select  '', ''+ p.NameNp
+				from openjson(i.ProvinceId) as hp
+					Left join Province as p on hp.[Value] = p.Id
+						FOR XML PATH('''')),1,1,''''),''All'' ) AS Province,
+			ISNULL(STUFF((Select  '', ''+ o.[Name]
+				from openjson(i.OfficeId) as ho
+					Left join office as o on ho.[Value] = o.Id
+						FOR XML PATH('''')),1,1,''''),''All'' ) AS Office,
+			Title, Alias, dbo.fn_getMiti(FromDate) AS FromMiti, dbo.fn_getMiti(ToDate) AS ToMiti,
+			(Case When i.ApplyTo = 0 Then ''All'' when i.ApplyTo = 1 Then ''Male'' Else ''Female'' End) AS ApplyOn,
+			ISNULL(STUFF((Select  '', ''+ r.[Name]
+				from openjson(i.ReligionId) as hr
+					Left join Religion as r on hr.[Value] = r.Id
+						FOR XML PATH('''')),1,1,''''),''All'' ) AS Religion,
+			ISNULL(STUFF((Select  '', ''+ c.[Name]
+				from openjson(i.CasteId) as hc
+					Left join caste as c on hc.[Value] = c.Id
+						FOR XML PATH('''')),1,1,''''),''All'' ) AS Caste,
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Holiday Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Holiday'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Holiday Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Holiday'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_LeaveType_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_LeaveType_OnInsert]
+On [dbo].[LeaveType]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select [Name], Alias, DefaultValue AS PredefineLeave, MaximumLimit AS MaxmimunAllow,
+			(Case When i.IsTransferable = 1 Then ''Yes'' Else ''No'' End) AS Transferable,
+			(Case When i.IncludeWeekDay = 1 Then ''Yes'' Else ''No'' End) AS WeekDayCalculated,
+			(Case When i.IncludeHoliday = 1 Then ''Yes'' Else ''No'' End) AS HolidayCalculated,
+			(Case When i.IsCalculateAsPerAttendance = 1 Then ''Yes'' Else ''No'' End) AS CalculateAccAttendance,
+			(Case When i.IsCalculateAsPerDRNightShift = 1 Then ''Yes'' Else ''No'' End) AS CalculateAccDRNightShift,
+			(Case When i.IsCalculateAsPerHolidayAttendance = 1 Then ''Yes'' Else ''No'' End) AS CalculateAccHolidayAttendance,
+			(Case When i.ApplyTo = 0 Then ''All'' when i.ApplyTo = 1 Then ''Male'' Else ''Female'' End) AS ApplyOn,
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status , DisplayOrder
+		from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''LeaveType Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''LeaveType'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''LeaveType Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''LeaveType'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Level_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Level_OnInsert]
+On [dbo].[Level]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select [Name], Alias, DisplayOrder, 
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status 
+		from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Level Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Level'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Level Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Level'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Office_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Office_OnInsert]
+On [dbo].[Office]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select i.[Name], Alias, Title, Subtitle1, Subtitle2, Subtitle3, p.NameNp as Province, 
+			d.NameNp as District, l.NameNp as Localbody, [Address],  
+			 STUFF((Select '', '' + s.[Name] 
+				from openjson(i.[shift]) as ist
+					Left Join [shift] as s on ist.[value] = s.Id FOR XML PATH('''') ),1,1,'''') AS ShiftApplicable,
+			phone, Website, Email, Code, i.DisplayOrder, 
+			CASE WHEN i.IsEmployeeDutyRosterAllow = 1 THEN ''Yes'' Else ''No'' END AS DutyRosterApplicable,
+			CASE WHEN i.IsEmployeeMultiPunchAllow = 1 THEN ''Yes'' Else ''No'' END AS MultiPunchApplicable,
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status 
+		from inserted i
+			inner join Province as p on i.ProvinceId = p.Id
+			inner join District as d on i.DistrictId = d.Id
+			inner join LocalBody as l on i.LocalBodyId  = l.Id
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Office Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Office'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Office Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Office'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_OrganizationStructure_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_OrganizationStructure_OnInsert]
+On [dbo].[OrganizationStructure]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select l.[Name] AS [Level], d.[Name] AS [Designation], ds.[Name] AS DarbandiService, dg.[Name] AS DarbandiGroup,
+			PostCount, (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status 
+		from inserted i
+			inner join [Level] as l on i.LevelId = l.Id
+			inner join Designation as d on i.DesignationId = d.Id
+			Left join DarbandiService as ds on i.DarbandiServiceId  = ds.Id
+			Left join DarbandiGroup as dg on i.DarbandiGroupId  = dg.Id
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Organization Structure Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''OrganizationStructure'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Organization Structure Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''OrganizationStructure'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Qualification_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Qualification_OnInsert]
+On [dbo].[Qualification]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name], DisplayOrder, (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status 
+		from inserted i
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Qualification Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Qualification'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Qualification Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Qualification'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Relation_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Relation_OnInsert]
+On [dbo].[Relation]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name], DisplayOrder, (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status 
+		from inserted i
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Relation Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Relation'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Relation Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Relation'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Religion_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Religion_OnInsert]
+On [dbo].[Religion]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name], DisplayOrder, (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status 
+		from inserted i
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Religion Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Religion'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Religion Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Religion'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_ServiceType_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_ServiceType_OnInsert]
+On [dbo].[ServiceType]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name], Alias, DisplayOrder, (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status,
+			Stuff((Select '', '' + lt.[Name] +'':''+ CAST(iel.[Count] AS varchar)
+						from openjson(i.EmployeeLeave)WITH(Id INT, [Count] INT) as iel
+							Left join LeaveType as lt on iel.Id = lt.Id 
+					FOR XML PATH('''')),1,1,'''') AS EmployeeLeave
+		from inserted i
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''ServiceType Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''ServiceType'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''ServiceType Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''ServiceType'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Shift_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Shift_OnInsert]
+On [dbo].[Shift]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name], DisplayOrder, 
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Shift Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Shift'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Shift Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Shift'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_ShiftDutyRoster_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_ShiftDutyRoster_OnInsert]
+On [dbo].[ShiftDutyRoster]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name], [Start] AS ShiftStart, [End] AS ShiftEnd, 
+			(Case When i.isNight = 1 Then ''Yes'' Else ''No'' End) AS NightShift,
+			lateIn, EarlyOut, [Days],
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Shift DutyRoster Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''ShiftDutyRoster'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Shift DutyRoster Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''ShiftDutyRoster'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_SmsGroup_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_SmsGroup_OnInsert]
+On [dbo].[SmsGroup]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  [Name], DisplayOrder,
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Sms Group Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''SmsGroup'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Sms Group Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''SmsGroup'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_SmsGroupMember_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_SmsGroupMember_OnInsert]
+On [dbo].[SmsGroupMember]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  sg.[Name] as SmsGroup, e.[Name] AS Employee,
+			(Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+		from inserted i
+			Inner join SmsGroup as sg on i.SmsGroupId = sg.Id
+			Inner join employee as e on i.EmployeeId = e.Id
+
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Sms Group Member Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''SmsGroupMember'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	--INSERT query into procedure
+	--Else 
+	--Begin
+	--	Select @userId = u.Id, 
+	--		@username = IsNull(e.Name, u.UserName), 
+	--		@dataId = inserted.Id, 
+	--		@param1 = ''Sms Group Member Info'',
+	--		@userOffice = IsNull(o.Name,  ''N/A'')
+	--	from inserted
+	--		inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+	--		left join dbo.Employee as e on u.Id = e.Id
+	--		left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+	--		left join dbo.Office as o on eo.OfficeId = o.Id
+
+	--	Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+	--		Values (''SmsGroupMember'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	--End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_SmsSetting_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_SmsSetting_OnInsert]
+On [dbo].[SmsSetting]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  username,[password],[url],[from],token,parameterTemplate,
+			 (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+			from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''SmsSetting Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''SmsSetting'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''SmsSetting Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''SmsSetting'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Thought_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Thought_OnInsert]
+On [dbo].[Thought]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  title, [description],
+			 (Case When i.IsActive = 1 Then ''Yes'' Else ''No'' End) AS Active,
+			 (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+			from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Thought Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Thought'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Thought Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Thought'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_Training_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_Training_OnInsert]
+On [dbo].[Training]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select  i.[Name], Organizer, dbo.fn_getMiti(DateFrom) as FromMiti, dbo.fn_getMiti(DateTo) AS ToMiti,
+			Trainer, Place, d.[Name] AS Department,
+			 (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+			from inserted i
+				inner join Department as d on i.DepartmentId = d.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Training Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Training'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Training Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''Training'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_TrainingCategory_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_TrainingCategory_OnInsert]
+On [dbo].[TrainingCategory]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select [Name], (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+			from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''TrainingCategory Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''TrainingCategory'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''TrainingCategory Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''TrainingCategory'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_TrainingDetails_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_TrainingDetails_OnInsert]
+On [dbo].[TrainingDetails]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select t.[Name] AS Training, i.[Name], 
+			(Case i.GenderId When 1 Then ''Male'' When 2 Then ''Female'' WHEN 3 THEN ''Other'' End) AS Gender,
+			 [Designation], [Address], d.[Name] AS District, [Source],
+			  (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+			from inserted i
+				inner join Training as t on i.TrainingId = t.Id
+				inner join District as d on i.DistrictId = d.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''TrainingDetails Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''TrainingDetails'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''TrainingDetails Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''TrainingDetails'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+DROP TRIGGER IF EXISTS [dbo].[ti_YearlyShift_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_YearlyShift_OnInsert]
+On [dbo].[YearlyShift]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select	f.[Name] as FiscalYear, s.[Name] AS [Shift], dbo.fn_getMiti(i.[Start]) AS FromMiti,
+			 dbo.fn_getMiti(i.[End]) AS ToMiti,
+			  (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+			from inserted i
+				Inner join FiscalYear as f on i.FiscalYearId = f.Id
+				Inner Join [Shift] as s on i.ShiftId = s.Id
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Yearly Shift Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''YearlyShift'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Yearly Shift Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''YearlyShift'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+
+DROP TRIGGER IF EXISTS [dbo].[ti_VisitType_OnInsert]
+
+Execute sp_executesql N'
+CREATE Trigger [dbo].[ti_VisitType_OnInsert]
+On [dbo].[VisitType]
+After Insert, Update
+As
+Begin
+	Declare @data nvarchar(max),
+			@userId int,
+			@dataId int,
+			@param1 nvarchar(400),
+			@username nvarchar(100),
+			@userOffice nvarchar(100)
+
+	
+
+	Select @data = (
+	Select	[Name], Alias, Remarks, DisplayOrder,
+			  (Case When i.Status = 1 Then ''Create'' Else ''Delete'' End) AS Status
+			from inserted i
+		for Json Path)
+
+	
+	If exists (select top 1 1 from deleted)
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Visit Type Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.ModifiedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''VisitType'', @dataId, @param1, @data, ''Update'', @userId, @username, @userOffice)
+	End
+	Else 
+	Begin
+		Select @userId = u.Id, 
+			@username = IsNull(e.Name, u.UserName), 
+			@dataId = inserted.Id, 
+			@param1 = ''Visit Type Info'',
+			@userOffice = IsNull(o.Name,  ''N/A'')
+		from inserted
+			inner join dbo.[User] as u on inserted.CreatedBy = u.Id
+			left join dbo.Employee as e on u.Id = e.Id
+			left join dbo.EmployeeOffice as eo on e.Id = eo.EmployeeId and eo.Status = 1
+			left join dbo.Office as o on eo.OfficeId = o.Id
+
+		Insert into dbo.AuditLog (LogType, DataId, Param1, Data, Action, UserId, Username, UserOffice)
+			Values (''VisitType'', @dataId, @param1, @data, ''Insert'', @userId, @username, @userOffice)
+	End
+	
+End
+';
+
+IF NOT EXISTS (
+    SELECT * 
+    FROM INFORMATION_SCHEMA.TABLES 
+    WHERE TABLE_SCHEMA = 'dbo' 
+      AND TABLE_NAME = 'NepaliMonthNames'
+)
+BEGIN
+    CREATE TABLE [dbo].[NepaliMonthNames](
+        [Id] INT IDENTITY(1,1) NOT NULL,
+        [Month] INT NOT NULL,
+        [Name] NVARCHAR(20) NOT NULL,
+        CONSTRAINT PK_NepaliMonthNames PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+
+    SET IDENTITY_INSERT [dbo].[NepaliMonthNames] ON;
+
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (1, 1, N'बैशाख');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (2, 2, N'जेठ');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (3, 3, N'अषाढ');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (4, 4, N'श्रावण');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (5, 5, N'भाद्र');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (6, 6, N'आश्विन');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (7, 7, N'कार्तिक');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (8, 8, N'मंसिर');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (9, 9, N'पौष');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (10, 10, N'माघ');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (11, 11, N'फाल्गुण');
+    INSERT INTO [dbo].[NepaliMonthNames] ([Id], [Month], [Name]) VALUES (12, 12, N'चैत्र');
+    SET IDENTITY_INSERT [dbo].[NepaliMonthNames] OFF;
+END;
+
+If not exists (Select Top 1 1 from dbo.Navigation where Name like 'Calendar')
+Begin
+	Insert into dbo.Navigation (Name, ParentId, IconClass, LiClass, DataNav, DataItem, DataParent, PermissionId, DisplayOrder)
+		Values ('Calendar', 0, 'nav-icon fas fa-calendar', 'nav-item', 'calendar', NULL, NULL, NULL, 1) 
+End
+Else
+Begin
+	Update dbo.Navigation Set IconClass = 'nav-icon fas fa-calendar' where Name = 'Calendar'
+End
+
+If not exists (Select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Holiday' and COLUMN_NAME='IsSummerWinterLeave')
+begin
+Alter Table Holiday 
+Add IsSummerWinterLeave bit default 0
+end
+
+
+if not exists(Select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='GlobalSetting' and COLUMN_NAME='IsSummerWinterLeaveApplied')
+begin
+Alter Table GlobalSetting 
+add IsSummerWinterLeaveApplied bit default 0 
+end
+
+If not exists (Select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='EmployeeOffice' and COLUMN_NAME='IsSummerWinterLeaveApplied')
+begin
+alter table EmployeeOffice 
+add IsSummerWinterLeaveApplied bit default 0
+end
+
+If not exists (Select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Holiday' and COLUMN_NAME='IsHalfDay')
+begin
+Alter Table Holiday 
+Add IsHalfDay bit default 0
+end
+
+
+if not exists(Select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='GlobalSetting' and COLUMN_NAME='IsTu')
+begin
+Alter Table GlobalSetting
+Add IsTu bit default 0
+end
+
+If not exists (Select * from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='GlobalSetting' and COLUMN_NAME='PrintDateInVisitApplicationReport')
+begin
+Alter Table GlobalSetting 
+Add PrintDateInVisitApplicationReport bit 
+end

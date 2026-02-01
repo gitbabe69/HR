@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+This file is used by the publish/package process of your Web project. You can customize the behavior of this process
+by editing this MSBuild file. In order to learn more about this please visit https://go.microsoft.com/fwlink/?LinkID=208121. 
+-->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TimeStampOfAssociatedLegacyPublishXmlFile />
+    <_PublishTargetUrl>D:\Publish\</_PublishTargetUrl>
+    <History>True|2025-02-21T09:21:07.3390307Z;True|2025-02-18T13:47:23.8685579+05:45;True|2021-09-21T13:34:41.8128254+05:45;True|2021-09-17T16:24:09.7742163+05:45;False|2021-09-17T16:22:17.7565376+05:45;True|2021-09-13T10:39:01.0734910+05:45;True|2021-08-04T13:35:52.8371027+05:45;True|2021-06-28T11:37:57.6638602+05:45;</History>
+  </PropertyGroup>
+</Project>

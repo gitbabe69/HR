@@ -1,0 +1,32 @@
+﻿body {
+    
+}
+@media print {
+    @page {
+        size: landscape;
+        transform: rotate(-90deg);
+    }
+    .w-67 {
+        width: 53px !important;
+    }
+    .w-70 {
+        width: 1px !important;
+    }
+    .w-300 {
+        width: 1px !important;
+        /*nowrap="true"*/
+    }
+    th.w-700{
+        padding:20px !important;
+    }
+    .w-700 {
+        width: 10px !important;
+        padding:8px !important;
+    }
+    .table {
+        font-size: 10px !important;
+    }
+    .table-bordered, .table-bordered td, .table-bordered th {
+        border: 1px solid #000 !important;
+    }
+}

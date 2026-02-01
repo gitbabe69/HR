@@ -1,0 +1,54 @@
+﻿@using ErpSystem
+@{
+    var sessionData = (SessionData)ViewBag.SessionData;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>@Utility.ProductName - @sessionData.CurrentOffice.Name</title>
+    <partial name="common.css" />
+</head>
+<body>
+    <div class="app-admin-wrap layout-sidebar-large">
+        <div class="main-header">
+            <div class="logo">
+                <a class="logo" href="@Url.Action("modules","user",new { area=""})">
+                    <img src="/common/images/app.ico" />
+                </a>
+            </div>
+            <div class="menu-toggle">
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+            <div class="d-flex align-items-center">
+                <h1>Admin Panel</h1>
+            </div>
+            <div style="margin: auto"></div>
+            <partial name="user.nav" />
+        </div>
+        <partial name="admin.nav.left" />
+        <div class="main-content-wrap sidenav-open d-flex flex-column">
+            <div data-area="page-title" class="page-title">
+                <div class="breadcrumb">
+                    <h1 data-title></h1>
+                </div>
+            </div>
+            <div data-area="work-space" work-space>
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+    <partial name="common.js" />
+    <partial name="admin.js" />
+
+    <script>
+        $(document).ready(function () {
+            $('[data-nav="module-admin"]').trigger('click');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+.calendar {
+    width: 799px;
+    position: relative;
+    margin: 0 auto;
+    font-family: arial;
+    font-size: 12px;
+    color: #555;
+}
+
+    .calendar ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .calendar .clearfix:before, .calendar .clearfix:after,
+    .calendar .row:before, .calendar .row:after,
+    .calendar .container12:before, .calendar .container12:after {
+        content: '.';
+        display: block;
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+        width: 0;
+    }
+    /* http://sonspring.com/journal/clearing-floats */
+    .calendar .clear {
+        clear: both;
+        display: block;
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+        width: 0;
+    }
+
+    .calendar .row:after, .calendar .clearfix:after, .calendar .container12:after {
+        clear: both;
+    }
+    /* For IE7. Move this to separate file when you notice some problems */
+    .calendar .row, .calendar .clearfix {
+        zoom: 1;
+    }
+
+    .calendar img, .calendar object, .calendar embed {
+        max-width: 100%;
+    }
+
+    .calendar img {
+        height: auto;
+    }
+
+    .calendar .source {
+        padding-top: 5px;
+        font-size: 11px;
+        color: #000;
+    }
+
+        .calendar .source a {
+            color: #D40000;
+            text-decoration: none;
+        }
+
+            .calendar .source a:hover {
+                color: #D40000;
+                text-decoration: underline;
+            }
+
+    .calendar .dropdown {
+        padding: 5px;
+        border-top: 1px solid #ebebeb;
+        border-left: 1px solid #ebebeb;
+        border-right: 1px solid #ebebeb;
+        background: #f9f9f9;
+    }
+
+    .calendar #myform a {
+        padding: 7px;
+        background: #FFFFFF;
+        text-decoration: none;
+        -webkit-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.3);
+        -moz-box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.3);
+        box-shadow: 0px 0px 5px 0px rgba(0,0,0,0.3);
+        color: #000000;
+    }
+
+        .calendar #myform a:hover {
+            -webkit-box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+            -moz-box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+            box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+            background: #2f47c2;
+            color: #FFFFFF;
+        }
+
+    .calendar .dropdown select.year {
+        font-size: 14px;
+        padding: 0 10px;
+        line-height: 30px;
+        height: 30px;
+        background: #fff;
+        border: 0;
+        border-radius: 5px;
+        -webkit-border-radius: 5px;
+        -moz-border-radius: 5px;
+        outline: none;
+        -webkit-box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+        -moz-box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+        box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+    }
+
+    .calendar .dropdown select.month {
+        font-size: 14px;
+        padding: 0 10px;
+        line-height: 30px;
+        height: 30px;
+        background: #fff;
+        border: 0;
+        border-radius: 5px;
+        -webkit-border-radius: 5px;
+        -moz-border-radius: 5px;
+        outline: none;
+        -webkit-box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+        -moz-box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+        box-shadow: inset 0px 0px 5px 0px rgba(0,0,0,0.3);
+    }
+
+
+
+    .calendar .heading {
+        font-size: 17px;
+        color: #fff;
+        line-height: 30px;
+        background: #2f47c2;
+        border-top: 1px solid #ebebeb;
+        border-left: 1px solid #ebebeb;
+        border-right: 1px solid #ebebeb;
+    }
+
+        .calendar .heading li:nth-child(1) {
+            float: left;
+            width: 30%;
+            padding-left: 2%;
+        }
+
+        .calendar .heading li:nth-child(2) {
+            float: left;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            width: 36%;
+        }
+
+        .calendar .heading li a {
+            color: #fff;
+            text-decoration: none;
+        }
+
+            .calendar .heading li a:hover {
+                color: #ccc;
+            }
+
+        .calendar .heading li:nth-child(3) {
+            font-size: 13px;
+            font-weight: bold;
+            float: right;
+            text-align: right;
+            width: 30%;
+            padding-right: 2%;
+        }
+
+    .calendar ul.days {
+        border-top: 1px solid #ebebeb;
+        border-left: 1px solid #ebebeb;
+        border-bottom: 4px solid #ebebeb;
+        background: #f8f8f8;
+    }
+
+        .calendar ul.days li {
+            font-size: 14px;
+            color: #898989;
+            float: left;
+            width: 113px;
+            line-height: 20px;
+            padding: 5px 0;
+            text-align: center;
+            border-right: 1px solid #ebebeb;
+        }
+
+            .calendar ul.days li span {
+                font-size: 12px;
+            }
+
+    .calendar ul.dates {
+        position: relative;
+        display: block;
+        border-left: 1px solid #e5e5e5;
+        background: #e5e5e5;
+    }
+
+        .calendar ul.dates li {
+            position: relative;
+            color: #333;
+            float: left;
+            width: 113px;
+            height: 113px;
+            text-align: center;
+            border-right: 1px solid #e5e5e5;
+            border-bottom: 1px solid #e5e5e5;
+            cursor: pointer;
+            background: #fff;
+        }
+
+            .calendar ul.dates li:hover,
+            .calendar ul.dates li.active,
+            .calendar ul.dates li.holiday:hover,
+            .calendar ul.dates li:hover:nth-child(7n+13),
+            .calendar ul.dates li.active:nth-child(7n+13) {
+                color: #fff !important;
+                -webkit-box-shadow: inset 0px 0px 10px 0px rgba(0,0,0,0.2);
+                -moz-box-shadow: inset 0px 0px 10px 0px rgba(0,0,0,0.2);
+                box-shadow: inset 0px 0px 10px 0px rgba(0,0,0,0.2);
+                background: #2382bc;
+            }
+            /* .calendar ul.dates li:nth-child(7n+13) {
+	color: #d10b15!important;
+} */
+
+            .calendar ul.dates li.disable span {
+                -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=20)";
+                filter: alpha(opacity=20);
+                opacity: 0.2;
+            }
+
+            .calendar ul.dates li.disable {
+                -webkit-box-shadow: none;
+                -moz-box-shadow: none;
+                box-shadow: none;
+            }
+
+            .calendar ul.dates li.holiday {
+                color: #d10b15;
+            }
+
+            .calendar ul.dates li.present {
+                color: #52BE80;
+            }
+
+            .calendar ul.dates li.absent {
+                color: #f88eeb;
+            }
+
+            .calendar ul.dates li.active {
+                color: #ffffff;
+                background: #2E7D32 !important;
+            }
+
+            .calendar ul.dates li.todayHoliday {
+                color: #ffffff;
+                background: #d10b15;
+            }
+
+            .calendar ul.dates li span.nep {
+                font-size: 40px;
+                position: relative;
+                width: 100%;
+                z-index: 96;
+                line-height: 113px;
+            }
+
+            .calendar ul.dates li span.event {
+                font-size: 11px;
+                width: 100%;
+                position: absolute;
+                z-index: 99;
+                left: 0;
+                top: 5px;
+                text-align: center;
+                line-height: 20px;
+            }
+
+            .calendar ul.dates li span.tithi {
+                font-size: 11px;
+                position: absolute;
+                z-index: 98;
+                left: 10px;
+                bottom: 5px;
+                line-height: 15px;
+            }
+
+            .calendar ul.dates li span.eng {
+                font-size: 12px;
+                position: absolute;
+                z-index: 97;
+                right: 10px;
+                bottom: 5px;
+                line-height: 15px;
+            }
+
+
+
+.popup-box {
+    display: none;
+    position: absolute;
+    z-index: 999999;
+    left: 50%;
+    top: 50%;
+    margin-top: -80px;
+    margin-left: -130px;
+    padding: 20px 10px 10px 10px;
+    width: 240px;
+    height: 140px;
+    font-size: 13px;
+    color: #fff;
+    text-align: center;
+    background: #2382bc;
+    border-radius: 5px;
+    -moz-border-radius: 5px;
+    -webkit-border-radius: 5px;
+    -webkit-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.7);
+    -moz-box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.7);
+    box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.7);
+}
+
+    .popup-box .col1 {
+        display: block;
+        padding-bottom: 5px;
+    }
+
+    .popup-box .col2 {
+        font-size: 12px;
+        display: block;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #1d6591;
+    }
+
+    .popup-box .col3 {
+        display: block;
+        padding-top: 10px;
+        border-top: 1px solid #579fcc;
+    }
+
+.popup-close {
+    position: absolute;
+    z-index: 9999999;
+    right: 5px;
+    top: 0px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    background: url(../images/close.png) 50% 50% no-repeat;
+}

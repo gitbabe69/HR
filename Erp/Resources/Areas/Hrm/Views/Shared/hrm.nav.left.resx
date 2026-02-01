@@ -1,0 +1,447 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Administrator" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="Announcement/Notice Entry" xml:space="preserve">
+    <value>Announcement/Notice Entry</value>
+  </data>
+  <data name="Announcement/Notice Info" xml:space="preserve">
+    <value>Announcement/Notice Info</value>
+  </data>
+  <data name="Announcement/Notice List" xml:space="preserve">
+    <value>Announcement/Notice List</value>
+  </data>
+  <data name="Annual Attendance Report" xml:space="preserve">
+    <value>Annual Attendance Report</value>
+  </data>
+  <data name="Assign Bulk Employee leave" xml:space="preserve">
+    <value>Assign Bulk Employee leave</value>
+  </data>
+  <data name="Attendance Other Report" xml:space="preserve">
+    <value>Attendance Other Report</value>
+  </data>
+  <data name="Bulk Forget Entry" xml:space="preserve">
+    <value>Bulk Forget Entry</value>
+  </data>
+  <data name="Caste" xml:space="preserve">
+    <value>Caste</value>
+  </data>
+  <data name="Create Field Posting" xml:space="preserve">
+    <value>Create Field Posting</value>
+  </data>
+  <data name="Create Forget Entry" xml:space="preserve">
+    <value>Create Forget Entry</value>
+  </data>
+  <data name="Create Leave Posting" xml:space="preserve">
+    <value>Create Leave Posting</value>
+  </data>
+  <data name="Create Thought Posting" xml:space="preserve">
+    <value>Create Thought Posting</value>
+  </data>
+  <data name="Create Visit Posting" xml:space="preserve">
+    <value>Create Visit Posting</value>
+  </data>
+  <data name="Daily Attendance Report" xml:space="preserve">
+    <value>Daily Attendance Report</value>
+  </data>
+  <data name="Daily Working Hour Report" xml:space="preserve">
+    <value>Daily Working Hour Report</value>
+  </data>
+  <data name="Darbandi" xml:space="preserve">
+    <value>Darbandi</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Data Transfer" xml:space="preserve">
+    <value>Data Transfer</value>
+  </data>
+  <data name="Database Backup" xml:space="preserve">
+    <value>Database Backup</value>
+  </data>
+  <data name="Department" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="Designation" xml:space="preserve">
+    <value>Designation</value>
+  </data>
+  <data name="Duty Roster Report" xml:space="preserve">
+    <value>Duty Roster Report</value>
+  </data>
+  <data name="Duty Roster Shift" xml:space="preserve">
+    <value>Duty Roster Shift</value>
+  </data>
+  <data name="Email Setting" xml:space="preserve">
+    <value>Email Setting</value>
+  </data>
+  <data name="Employee" xml:space="preserve">
+    <value>Employee</value>
+  </data>
+  <data name="Employee Attendance Report" xml:space="preserve">
+    <value>Employee Attendance Report</value>
+  </data>
+  <data name="Employee Attendance Summary Report" xml:space="preserve">
+    <value>Employee Attendance Summary Report</value>
+  </data>
+  <data name="Employee Attendance Time As Per Device Report" xml:space="preserve">
+    <value>Employee Attendance Time As Per Device Report</value>
+  </data>
+  <data name="Employee Daily Duty Roster Report" xml:space="preserve">
+    <value>Employee Daily Duty Roster Report</value>
+  </data>
+  <data name="Employee Detail Report" xml:space="preserve">
+    <value>Employee Detail Report</value>
+  </data>
+  <data name="Employee Duty Roster" xml:space="preserve">
+    <value>Employee Duty Roster</value>
+  </data>
+  <data name="Employee Early In Late Out Report" xml:space="preserve">
+    <value>Employee Early In Late Out Report</value>
+  </data>
+  <data name="Employee PIS Report" xml:space="preserve">
+    <value>Employee PIS Report</value>
+  </data>
+  <data name="Employee Punching Detail Report" xml:space="preserve">
+    <value>Employee Punching Detail Report</value>
+  </data>
+  <data name="Employee Total As Per Department And Gender Report" xml:space="preserve">
+    <value>Employee Total As Per Department And Gender Report</value>
+  </data>
+  <data name="Employee Total As Per Office And Gender Report" xml:space="preserve">
+    <value>Employee Total As Per Office And Gender Report</value>
+  </data>
+  <data name="Employee Total As Per ServiceType And Gender Report" xml:space="preserve">
+    <value>Employee Total As Per ServiceType And Gender Report</value>
+  </data>
+  <data name="Employee Transfer Report" xml:space="preserve">
+    <value>Employee Transfer Report</value>
+  </data>
+  <data name="Employee's Info" xml:space="preserve">
+    <value>Employee's Info</value>
+  </data>
+  <data name="Field Application" xml:space="preserve">
+    <value>Field Application</value>
+  </data>
+  <data name="Field Posting List" xml:space="preserve">
+    <value>Field Posting List</value>
+  </data>
+  <data name="Field Report" xml:space="preserve">
+    <value>Field Report</value>
+  </data>
+  <data name="Field Visit Info" xml:space="preserve">
+    <value>Field Visit Info</value>
+  </data>
+  <data name="Fiscal Year" xml:space="preserve">
+    <value>Fiscal Year</value>
+  </data>
+  <data name="Forget Entry" xml:space="preserve">
+    <value>Forget Entry</value>
+  </data>
+  <data name="Forget Entry Application" xml:space="preserve">
+    <value>Forget Entry Application</value>
+  </data>
+  <data name="Forget Entry List" xml:space="preserve">
+    <value>Forget Entry List</value>
+  </data>
+  <data name="General Setting" xml:space="preserve">
+    <value>General Setting</value>
+  </data>
+  <data name="Global Setting" xml:space="preserve">
+    <value>Global Setting</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Group Members" xml:space="preserve">
+    <value>Group Members</value>
+  </data>
+  <data name="Holiday" xml:space="preserve">
+    <value>Holiday</value>
+  </data>
+  <data name="Human Resource Management System" xml:space="preserve">
+    <value>Human Resource Management System</value>
+  </data>
+  <data name="In Out Report" xml:space="preserve">
+    <value>In Out Report</value>
+  </data>
+  <data name="Leave &amp; Absent Report" xml:space="preserve">
+    <value>Leave &amp; Absent Report</value>
+  </data>
+  <data name="Leave Application" xml:space="preserve">
+    <value>Leave Application</value>
+  </data>
+  <data name="Leave Detail Report" xml:space="preserve">
+    <value>Leave Detail Report</value>
+  </data>
+  <data name="Leave Info" xml:space="preserve">
+    <value>Leave Info</value>
+  </data>
+  <data name="Leave Posting List" xml:space="preserve">
+    <value>Leave Posting List</value>
+  </data>
+  <data name="Leave Report" xml:space="preserve">
+    <value>Leave Report</value>
+  </data>
+  <data name="Leave Type" xml:space="preserve">
+    <value>Leave Type</value>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Manage User" xml:space="preserve">
+    <value>Manage User</value>
+  </data>
+  <data name="Monthly Attendance Report" xml:space="preserve">
+    <value>Monthly Attendance Report</value>
+  </data>
+  <data name="New Employee" xml:space="preserve">
+    <value>New Employee</value>
+  </data>
+  <data name="Office" xml:space="preserve">
+    <value>Office</value>
+  </data>
+  <data name="Office Device" xml:space="preserve">
+    <value>Office Device</value>
+  </data>
+  <data name="Organization Structure" xml:space="preserve">
+    <value>Organization Structure</value>
+  </data>
+  <data name="Other Report" xml:space="preserve">
+    <value>Other Report</value>
+  </data>
+  <data name="Periodic Attendance Report" xml:space="preserve">
+    <value>Periodic Attendance Report</value>
+  </data>
+  <data name="Post Structure Report" xml:space="preserve">
+    <value>Post Structure Report</value>
+  </data>
+  <data name="Present Absent Report" xml:space="preserve">
+    <value>Present Absent Report</value>
+  </data>
+  <data name="Qualification" xml:space="preserve">
+    <value>Qualification</value>
+  </data>
+  <data name="Relation" xml:space="preserve">
+    <value>Relation</value>
+  </data>
+  <data name="Religion" xml:space="preserve">
+    <value>Religion</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="Send SMS" xml:space="preserve">
+    <value>Send SMS</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Service Type" xml:space="preserve">
+    <value>Service Type</value>
+  </data>
+  <data name="Setup" xml:space="preserve">
+    <value>Setup</value>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Shift Duty Roaster Report" xml:space="preserve">
+    <value>Shift Duty Roaster Report</value>
+  </data>
+  <data name="Shift Time" xml:space="preserve">
+    <value>Shift Time</value>
+  </data>
+  <data name="SMS Setting" xml:space="preserve">
+    <value>SMS Setting</value>
+  </data>
+  <data name="SMS Setup" xml:space="preserve">
+    <value>SMS Setup</value>
+  </data>
+  <data name="Thought" xml:space="preserve">
+    <value>Thought</value>
+  </data>
+  <data name="Thought Posting" xml:space="preserve">
+    <value>Thought Posting</value>
+  </data>
+  <data name="Thought Posting List" xml:space="preserve">
+    <value>Thought Posting List</value>
+  </data>
+  <data name="Time Calculation Report" xml:space="preserve">
+    <value>Time Calculation Report</value>
+  </data>
+  <data name="Training" xml:space="preserve">
+    <value>Training</value>
+  </data>
+  <data name="Training Category" xml:space="preserve">
+    <value>Training Category</value>
+  </data>
+  <data name="Training Details" xml:space="preserve">
+    <value>Training Details</value>
+  </data>
+  <data name="Training Info" xml:space="preserve">
+    <value>Training Info</value>
+  </data>
+  <data name="Training Report" xml:space="preserve">
+    <value>Training Report</value>
+  </data>
+  <data name="Upload Attendance Data" xml:space="preserve">
+    <value>Upload Attendance Data</value>
+  </data>
+  <data name="User Management" xml:space="preserve">
+    <value>User Management</value>
+  </data>
+  <data name="Visit Application" xml:space="preserve">
+    <value>Visit Application</value>
+  </data>
+  <data name="Visit Detail Report" xml:space="preserve">
+    <value>Visit Detail Report</value>
+  </data>
+  <data name="Visit Info" xml:space="preserve">
+    <value>Visit Info</value>
+  </data>
+  <data name="Visit Ma.Le.Pa Report" xml:space="preserve">
+    <value>Visit Ma.Le.Pa Report</value>
+  </data>
+  <data name="Visit Posting List" xml:space="preserve">
+    <value>Visit Posting List</value>
+  </data>
+  <data name="Visit Report" xml:space="preserve">
+    <value>Visit Report</value>
+  </data>
+  <data name="Visit Type" xml:space="preserve">
+    <value>Visit Type</value>
+  </data>
+  <data name="Yearly Shift" xml:space="preserve">
+    <value>Yearly Shift</value>
+  </data>
+  <data name="Leave Adjustment Letter" xml:space="preserve">
+    <value>Leave Adjustment Letter</value>
+  </data>
+  <data name="Leave Posting Last Year" xml:space="preserve">
+    <value>Leave Posting Last Year</value>
+  </data>
+  <data name="Field Visit Detail Report" xml:space="preserve">
+    <value>Field Visit Detail Report</value>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+</root>

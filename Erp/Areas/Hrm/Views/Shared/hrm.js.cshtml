@@ -1,0 +1,183 @@
+﻿@{
+    string curVersion = Utility.CurrentVersion;
+    string disEIUtility = Utility.DisplaySettingsEmployeeInfo;
+    bool IsIdentityApplicable = Utility.IsIdentityServerEnabled;
+    bool IsDocumentApiEnabled = ViewBag.IsDocumentApiEnabled;
+    bool IsLeaveapplicationPostingEnabled = ViewBag.IsLeavePostingEnabled;
+}
+<script>
+    var hrmRoot = rootPath + 'hrm/';
+    var disEI = '@disEIUtility';
+    var IdtyApp = '@IsIdentityApplicable';
+</script>
+<script src="~/common/app/datemiti.js?v=@curVersion"></script>
+<script src="~/hrm/app/common/system.js?v=@curVersion"></script>
+<script src="~/hrm/app/common/user.js?v=@curVersion"></script>
+<script src="~/hrm/app/common/role-management.js?v=@curVersion"></script>
+<script src="~/hrm/app/common/common-call.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/common/dashboard.js?v=@curVersion"></script>
+<script src="~/hrm/app/common/calendar.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-dashboard.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-dashboard-popup.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-profile.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/setting/fiscal-year.js?v=@curVersion"></script>
+<script>
+    $(function() {
+        fiscalyear.get(function (data) {
+        let fyData = data.filter(x => x.IsActive === true);
+        dashboard.actFyDB = fyData[0].Start;
+        dashboard.actFyDA = fyData[0].End;
+    
+                if (data.length > 0) {
+                    let activeIndex = data.findIndex(x => x.Id === fyData[0].Id);
+                    if (activeIndex !== -1 && data.length > activeIndex + 1) {
+                        let prevFy = data[activeIndex + 1];
+                        dashboard.prevFyStart = prevFy.Start;
+                        dashboard.prevFyEnd = prevFy.End;
+                    }
+                }
+    });
+    });
+    
+</script>
+
+<script src="~/hrm/app/setting/office.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/office-device.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/shift.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/yearly-shift.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/shift-time.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/shift-dutyroster.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/holiday.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/department.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/designation.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/level.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/service-type.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/leave-type.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/visit-type.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/qualification.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/relation.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/religion.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/caste.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/darbandigroup.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/darbandiservice.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/organizationstructure.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/sms-setting.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/email-setting.js?v=@curVersion"></script>
+<script src="~/hrm/app/setting/bank.js?v=@curVersion"></script>
+
+
+
+<script src="~/hrm/app/training/training-category.js?v=@curVersion"></script>
+<script src="~/hrm/app/training/training.js?v=@curVersion"></script>
+<script src="~/hrm/app/training/training-details.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/employee/employee.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-basicinfo.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-office.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-office-addition.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-type.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-education.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-training.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-family.js?v=@curVersion"></script>
+@if (IsDocumentApiEnabled)
+{
+    <script src="~/hrm/app/employee/employee-documentapi.js?v=@curVersion"></script>
+}
+else
+{
+    <script src="~/hrm/app/employee/employee-document.js?v=@curVersion"></script>
+}
+<script src="~/hrm/app/employee/employee-leave.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-event.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/assign-employee-leave.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-duty-roster.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/employee-ramana.js?v=@curVersion"></script>
+<script src="~/hrm/app/employee/duty-roster-bulk.js"></script>
+
+@if (IsLeaveapplicationPostingEnabled)
+{
+    <script src="~/hrm/app/leave/leave-applicationposting.js?v=@curVersion"></script>
+}
+else
+{
+    <script src="~/hrm/app/leave/leave-application.js?v=@curVersion"></script>
+}
+
+<script src="~/hrm/app/leave/leave-posting-list.js?v=@curVersion"></script>
+<script src="~/hrm/app/leave/leave-posting.js?v=@curVersion"></script>
+<script src="~/hrm/app/leave/leave-postingprevYerar.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/visit/visit-application.js?v=@curVersion"></script>
+<script src="~/hrm/app/visit/visit-posting-list.js?v=@curVersion"></script>
+<script src="~/hrm/app/visit/visit-posting.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/field/field-application.js?v=@curVersion"></script>
+<script src="~/hrm/app/field/field-posting-list.js?v=@curVersion"></script>
+<script src="~/hrm/app/field/field-entry-posting.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/forgetentry/forget-entry-list.js?v=@curVersion"></script>
+<script src="~/hrm/app/forgetentry/forget-entry-application.js?v=@curVersion"></script>
+<script src="~/hrm/app/forgetentry/forget-entry-posting.js?v=@curVersion"></script>
+<script src="~/hrm/app/forgetentry/bulk-forget-entry.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/report/print-footer-names.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-employee-attendance.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-daily-attendance.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-dailyworkinghour-monthly.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-timecalculation-monthly.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-employee-present-absent-monthly.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-employee-inout-monthly.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-leave-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-visit-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-field-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-periodicattendance-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-annual-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-employee-transfer.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-employee-attendance-summary.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-monthly-summary.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-employee-punching-detail.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-employee-pis.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-post-structure.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-duty-roster.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-early-in-late-out.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-leave-absent-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-training.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-shift-duty-roaster.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-dutyroster-daily-attendance.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-deviceattendance-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-totalemployee-servicetype-gender.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-totalemployee-department-gender.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-totalemployee-office-gender.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-visit-mlp908-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-visitdetails-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-leavedetails-other.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-leave-monthly.js"></script>
+
+<script src="~/hrm/app/sms/sms-group.js?v=@curVersion"></script>
+<script src="~/hrm/app/sms/sms-groupmember.js?v=@curVersion"></script>
+<script src="~/hrm/app/sms/sms-send.js?v=@curVersion"></script>
+
+
+
+<script src="~/hrm/app/notification/announcement-notice-list.js?v=@curVersion"></script>
+<script src="~/hrm/app/notification/announcement-notice-entry.js?v=@curVersion"></script>
+<script src="~/hrm/app/notification/thought-posting.js?v=@curVersion"></script>
+<script src="~/hrm/app/notification/thought-posting-list.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/notification/notification.js?v=@curVersion"></script>
+<script src="~/hrm/app/notification/all-notification.js?v=@curVersion"></script>
+<script src="~/hrm/app/notification/signalR_fun.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/common/upload-attendance-data.js?v=@curVersion"></script>
+
+<script src="~/hrm/app/common/general-setting.js?v=@curVersion"></script>
+<script src="~/hrm/app/common/global-setting.js?v=@curVersion"></script>
+<script src="~/hrm/app/common/data-transfer.js?v=@curVersion"></script>
+@*<script src="~/hrm/app/Test.js?v=@curVersion"></script>*@
+
+<script src="~/hrm/app/report/darbandi.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/leave-letter.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-duty-roster-shift-count.js?v=@curVersion"></script>
+<script src="~/hrm/app/report/report-fieldvisitdetails.js?v=@curVersion"></script>

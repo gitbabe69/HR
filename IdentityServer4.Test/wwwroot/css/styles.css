@@ -1,0 +1,42 @@
+﻿.auth-layout-wrap .auth-content {
+    max-width: 330px;
+}
+
+@media (min-width: 1024px) {
+    .auth-layout-wrap .auth-content {
+        min-width: 330px;
+    }
+}
+
+a[disabled]{
+    pointer-events:none;
+}
+
+.input-validation-error{
+    border:1px solid red;
+}
+
+.field-validation-error{
+    color: red;
+}
+
+.landing-page {
+    width:1080px;
+    padding: 10px 25px;
+    background:rgba(255, 255, 255, 0.7);
+}
+
+.product-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 4;
+    outline: none !important;
+}
+
+.product-hover {
+    font-weight:bold;
+}

@@ -1,0 +1,76 @@
+﻿[center], .center, tr[center] td {
+    text-align: center;
+}
+
+.page-title {
+    display: none;
+}
+
+div#ndp-nepali-box {
+    z-index: 999999999 !important;
+}
+
+.dx-overlay-wrapper {
+    z-index: 999999999 !important;
+}
+
+i.dx-icon {
+    font-family: DXIcons !important;
+}
+/*dashboard css*/
+
+.dashboard-card-active {
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+.dashboard-card-active:hover {
+    cursor: pointer !important;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 12px 26px 0 rgba(0, 0, 0, 0.19);
+}
+
+#doughnutChart {
+    width: 400px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: -50px;
+}
+.long-title h3 {
+    font-weight: 200;
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+/*div hover crusor*/
+.div-cursor {
+    cursor: pointer !important;
+}
+.div-cursor:hover{
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 12px 26px 0 rgba(0, 0, 0, 0.19);
+}
+.table-text-center tr td,
+.table-text-center th td {
+    /*    text-align: center;*/
+    vertical-align: middle;
+    padding-left: 20px;
+    padding-top:10px
+}
+.inner-table {
+    border: 1px solid #FFF;
+    border-collapse: collapse;
+}
+.inner-table td{
+    border: none !important;
+}
+.w-63 {
+    width: 63px !important;
+    text-align:center;
+}
+.w-70 {
+    width:70px !important;
+}
+.w-300 {
+    width: 300px !important;
+}
+.w-700 {
+    width: 700px !important;
+}

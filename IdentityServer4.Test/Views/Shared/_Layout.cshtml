@@ -1,0 +1,44 @@
+﻿@using IdentityServer4.Extensions
+@using IdentityServer4.Test
+@{
+    string name = null;
+    if (!true.Equals(ViewData["signed-out"]))
+    {
+        name = Context.User?.GetDisplayName();
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>@Utility.OfficeName : Office Automation System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="~/css/themes/lite-blue.css" rel="stylesheet" />
+    <link href="~/css/styles.css" rel="stylesheet" />
+    @RenderSection("head", false)
+</head>
+<body class="text-left">
+    <div class="auth-layout-wrap" style="background-image: url(/images/hrms.jpg)">
+        <div class="landing-page">
+            <h1>@IdentityServer4.Test.Config.OfficeName</h1>
+            <h2>Office Automation System</h2>
+
+            @if (!string.IsNullOrEmpty(name))
+            {
+                <h3 class="text-primary" style="float:left">@name</h3>
+                <a style="float:right" class="btn btn-sm btn-outline-google" asp-action="Logout" asp-controller="Account">Log out</a>
+            }
+            <hr style="margin-top:3rem" />
+            @RenderBody()
+        </div>
+    </div>
+    <script src="~/js/vendor/jquery-3.3.1.min.js"></script>
+    <script src="~/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="~/js/validate/jquery.validate.js"></script>
+    <script src="~/js/validate/jquery.validate.unobtrusive.js"></script>
+    <script src="~/js/custom.js"></script>
+    @RenderSection("scripts", false)
+</body>
+</html>

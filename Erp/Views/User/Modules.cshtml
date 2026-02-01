@@ -1,0 +1,66 @@
+﻿@using Erp.Areas.Hrm
+@using ErpSystem
+@{
+    HrmUtility permisionUtils = (HrmUtility)ViewBag.PeremissionUtils;
+    LoginUser currentUser = (LoginUser)ViewBag.CurrentUser;
+    GeneralLogInSetup generalLogInSetup = (GeneralLogInSetup)ViewBag.GeneralSetup;
+    var sessionData = (SessionData)ViewBag.SessionData;
+
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>@Utility.ProductName - Modules</title>
+    <partial name="common.css" />
+</head>
+<body>
+    <div class="app-admin-wrap layout-sidebar-large">
+        <div class="main-header" style="height:80px;">
+            <a class="logo" href="@Url.Action("modules","user")">
+                <img src="@generalLogInSetup.CompanyLogo" alt="">
+            </a>
+            <div class="d-flex align-items-center">
+                <h1>@sessionData.CurrentOffice.Name</h1>
+            </div>
+            <div style="margin: auto"></div>
+            <partial name="user.nav" />
+        </div>
+        <div class="main-content-wrap sidenav-open d-flex flex-column" style="margin-top:80px; background-color:#6d6b69;width:100%;background-image:url(/common/images/hrms.jpg); background-position: center center;background-repeat: no-repeat;background-size: cover;">
+            <div class="row justify-content-between" style="margin-top:10%;">
+                <div class="offset-lg-3 col-lg-6 col-sm-12">
+                    <div class="row">
+                        @if (currentUser.IsAdmin)
+                        {
+                            <div class="col-md-4">
+                                <a class="card card-module-icon card-icon mb-4" href="@Url.Action("index", "home", new { area = "admin" })">
+                                    <div class="card-body text-center">
+                                        <i class="fa fa-cog text-32"></i>
+                                        <p class="text-muted mt-2 mb-2">Admin Panel</p>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+
+                        @if (sessionData.UserHasModule(Helper.EModule.HRM))
+                        {
+                            <div class="col-md-4">
+                                <a class="card card-module-icon card-icon mb-4" href="@Url.Action("index","home",new { area="hrm"})">
+                                    <div class="card-body text-center">
+                                        <i class="fa fa-users text-32"></i>
+                                        <p class="text-muted mt-2 mb-2">Human Resource Management System</p>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div work-space></div>
+        </div>
+    </div>
+    <partial name="common.js" />
+</body>
+</html>

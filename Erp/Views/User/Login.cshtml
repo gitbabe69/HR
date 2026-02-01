@@ -1,0 +1,124 @@
+﻿@model ErpSystem.LoginModel
+@using Erp.Areas.Hrm
+@using ErpSystem
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@{
+    HrmUtility permisionUtils = (HrmUtility)ViewBag.PeremissionUtils;
+    LoginUser currentUser = (LoginUser)ViewBag.CurrentUser;
+    GeneralLogInSetup generalLogInSetup = (GeneralLogInSetup)ViewBag.GeneralSetup;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>@Utility.ProductName : User Login </title>
+    <partial name="user.css" />
+
+</head>
+<body class="text-left">
+    <div class="auth-layout-wrap" style="background-image: url(/common/images/hrms.jpg)">
+        <div class="row w-100">
+            <div class="col-md-8 col-sm-12">
+                <div class="pr-3 text-center">
+                    <h1 class="font-weight-811" style="color:#f8f9fa; text-shadow:1px 1px #000">@generalLogInSetup.ProductNameNp</h1>
+                    <h3 style="color: #f8f9fa; text-shadow: 1px 1px #000">@generalLogInSetup.ProductName</h3>
+                </div>
+            </div>
+            <div class="auth-content">
+                <div class="card o-hidden">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="p-4">
+                                <div class="auth-logo text-center mb-3">
+                                    <img id="companyLogo" src="" />
+                                </div>
+                                <h2 class="mb-2 text-center text-18">@generalLogInSetup.Title</h2>
+                                <h3 class="mb-2 text-center text-18">@generalLogInSetup.SubTitle1</h3>
+                                @if (generalLogInSetup.SubTitle2 != null)
+                                {
+                                    <h3 class="mb-2 text-center text-18">@generalLogInSetup.SubTitle2</h3>
+                                }
+                                @if (TempData["error"] != null)
+                                {
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        @Html.Raw(TempData["error"])
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">×</span>
+                                        </button>
+                                    </div>
+                                }
+                                @if (TempData["message"] != null)
+                                {
+                                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                        @Html.Raw(TempData["message"])
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">×</span>
+                                        </button>
+                                    </div>
+                                }
+                                <form action="@Url.Action("login","user")" method="post">
+                                    <div class="form-group">
+                                        @Html.LabelFor(x => x.UserName)
+                                        @Html.TextBoxFor(x => x.UserName, new { @class = "form-control focus-first", @placeholder = Model.GetDisplayName(x => x.UserName) })
+                                        @Html.ValidationMessageFor(x => x.UserName)
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.LabelFor(x => x.Password)
+                                        @Html.PasswordFor(x => x.Password, new { @class = "form-control", @placeholder = Model.GetDisplayName(x => x.Password) })
+                                        @Html.ValidationMessageFor(x => x.Password)
+                                    </div>
+                                    <button class="btn btn-rounded btn-primary btn-block mt-2" type="submit">Sign In</button>
+                                </form>
+                                <div class="mt-3 text-center">
+                                    <a href="@Url.Action("forgotpassword","user")" class="text-muted"><u>Forgot Password?</u></a>
+                                    <p class="mt-2 mb-2">@generalLogInSetup.Footer</p>
+                                </div>
+                                <div class="text-center">
+                                    <a class="text-muted" href="#" onclick="supportContact()" style="cursor:pointer">
+                                        <b>
+                                            <i class="fas fa-headset"></i> सपोट सम्पर्क नम्बर
+                                        </b>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <partial name="user.js" />
+    <script>
+        $("#UserName").focus();
+
+    </script>
+    <script>
+      
+        function getFinalfilePath(filepath){
+            const tenant  = '@(ViewBag.TenantName ?? "")';
+            if(filepath.startsWith("/Uploads")){
+                return `/MultiUpload/${tenant}${filepath}`;
+            }
+            if(filepath.startsWith("/MultiUpload")){
+                return filepath;
+            }
+            return filepath;
+        };
+          $(function () {
+            const rawPath = '@generalLogInSetup.CompanyLogo';
+          
+            const finalPath = getFinalfilePath(rawPath);
+            $("#companyLogo").attr("src", finalPath);
+        });
+
+    </script>
+
+</body>
+</html>
+
+
+

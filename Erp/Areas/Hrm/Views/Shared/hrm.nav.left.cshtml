@@ -1,0 +1,112 @@
+﻿@using ErpSystem
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@model List<Hrm.Models.Navigation>
+@using Newtonsoft.Json
+@{
+    var SAId = Utility.SecurityAuditId;
+    HrmUtility permisionUtils = (HrmUtility)ViewBag.PeremissionUtils;
+    LoginUser currentUser = (LoginUser)ViewBag.CurrentUser;
+}
+
+<div class="side-content-wrap">
+    <div class="sidebar-left open rtl-ps-none" data-perfect-scrollbar data-suppress-scroll-x="true">
+        <ul class="navigation-left">
+            @*<li class="nav-item" data-nav="employee-off-gen">
+                    <a class="nav-item-hold" href="/hrm?p=employee-off-gen">
+                        <i class="fas fa-landmark nav-icon"></i>
+                        <span class="nav-text">@Localizer["Employee Total As Per Office And Gender Report"]</span>
+                    </a>
+
+                    <div class="triangle"></div>
+                </li>*@
+
+            @if (SAId != null && currentUser.Id == Int32.Parse(SAId))
+            {
+                foreach (var parent in Model.Where(x => x.ParentId == 0 && x.Name == "Report"))
+                {
+                    if (string.IsNullOrEmpty(parent.PermissionId) || permisionUtils.HasPermission(parent.PermissionId))
+                    {
+                        <li class="@parent.LiClass" @string.Format("{0}", parent.DataNav != null ? $"data-nav={parent.DataNav}" : "") @string.Format("{0}", parent.DataItem != null ? $"data-item={parent.DataItem}" : "")>
+                            <a class="nav-item-hold" href=" @string.Format("{0}", parent.DataNav != null ? $"/hrm?p={parent.DataNav}&c=" : "#")">
+                                <i class="@parent.IconClass"></i>
+                                <span class="nav-text">@Localizer[parent.Name]</span>
+                            </a>
+                            <div class="triangle"></div>
+                        </li>
+                    }
+                }
+            }
+            else
+            {
+                foreach (var parent in Model.Where(x => x.ParentId == 0 && ((SAId != null ? currentUser.Id != Int32.Parse(SAId) : true) || !new int[] { 17, 22, 26, 71 }.Contains(x.Id))))@*due to tarakeshwor has 10 id in employee*@
+                {
+                    if (string.IsNullOrEmpty(parent.PermissionId) || permisionUtils.HasPermission(parent.PermissionId))
+                    {
+                        <li class="@parent.LiClass" @string.Format("{0}", parent.DataNav != null ? $"data-nav={parent.DataNav}" : "") @string.Format("{0}", parent.DataItem != null ? $"data-item={parent.DataItem}" : "")>
+                            <a class="nav-item-hold" href=" @string.Format("{0}", parent.DataNav != null ? $"/hrm?p={parent.DataNav}&c=" : "#")">
+                                <i class="@parent.IconClass"></i>
+                                <span class="nav-text">@Localizer[parent.Name]</span>
+                            </a>
+                            <div class="triangle"></div>
+                        </li>
+                    }
+                }
+                @*if (HasPermission(EHrmPermission.Administrator) && HasPermission(EHrmPermission.MasterDataSetting))
+                {
+                    <li class="nav-item">
+                        <a class="nav-item-hold" onclick="showLoader()" href="@Url.Action("Backup", "Home", new { area = "Hrm" })">
+                            <i class="nav-icon fas fa-database"></i>
+                            <span class="nav-text">@Localizer["Database Backup"]</span>
+                        </a>
+                        <div class="triangle"></div>
+                    </li>
+                }*@
+                if (currentUser.Id == 1)
+                {
+                    <li class="nav-item" data-nav="globalSetting">
+                        <a class="nav-item-hold" href="/hrm?p=globalSetting">
+                            <i class="nav-icon fas fa-cogs"></i>
+                            <span class="nav-text">@Localizer["Global Setting"]</span>
+                        </a>
+                        <div class="triangle"></div>
+                    </li>
+                }
+                if ((bool)ViewBag.DataTranferAllow && permisionUtils.HasPermission(EHrmPermission.Administrator))
+                {
+                    <li class="nav-item" data-nav="data-transfer">
+                        <a class="nav-item-hold" href="/hrm?p=data-transfer">
+                            <i class="nav-icon fas fa-bus"></i>
+                            <span class="nav-text">@Localizer["Data Transfer"]</span>
+                        </a>
+                        <div class="triangle"></div>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+    <div class="sidebar-left-secondary rtl-ps-none" data-perfect-scrollbar data-suppress-scroll-x="true">
+        @foreach (var child in Model.Where(x => x.ParentId > 0).GroupBy(x => x.DataParent))
+        {
+            <div class="submenu-area" data-parent="@child.FirstOrDefault().DataParent">
+                <ul class="childNav" data-parent="@child.FirstOrDefault().DataParent">
+                    @foreach (var l in child)
+                    {
+                        @if (string.IsNullOrEmpty(l.PermissionId) || permisionUtils.HasPermission(l.PermissionId))
+                        {
+                            <li class="nav-item">
+                                <a href="/hrm?p=@l.DataNav&c=" data-nav="@l.DataNav">
+                                    <i class="@l.IconClass"></i>
+                                    <span class="item-name">@Localizer[l.Name]</span>
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+    <div class="sidebar-overlay"></div>
+</div>
+
+

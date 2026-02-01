@@ -1,0 +1,91 @@
+﻿@model IdentityServer4.Test.Quickstart.Account.RegisterViewModel
+    <div class="login-page">
+        <div class="page-header">
+            <h1>Register</h1>
+        </div>
+
+        <partial name="_ValidationSummary" />
+
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+
+                        <form asp-route="Register">
+                            <fieldset>
+                                <div class="form-group">
+                                    <label asp-for="DisplayName"></label>
+                                    <input class="form-control" placeholder="Name" asp-for="DisplayName" autofocus>
+                                    <span asp-validation-for="DisplayName"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="IsEmployee"></label>
+                                    <input asp-for="IsEmployee">
+                                    <span asp-validation-for="IsEmployee"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="EmployeeId"></label>
+                                    <select asp-for="EmployeeId" asp-items="ViewBag.Employees" class="form-control">
+                                        <option value="0">-- Select --</option>
+                                    </select>
+                                    <span asp-validation-for="EmployeeId"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Email"></label>
+                                    <input class="form-control" placeholder="Email" asp-for="Email">
+                                    <span asp-validation-for="Email"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Username"></label>
+                                    <input class="form-control" placeholder="Username" asp-for="Username">
+                                    <span asp-validation-for="Username"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="Password"></label>
+                                    <input type="password" class="form-control" placeholder="Password" asp-for="Password" autocomplete="off">
+                                    <span asp-validation-for="Password"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="ConfirmPassword"></label>
+                                    <input type="password" class="form-control" placeholder="Password" asp-for="ConfirmPassword" autocomplete="off">
+                                    <span asp-validation-for="ConfirmPassword"></span>
+                                </div>
+                                <div class="form-group">
+                                    <button class="btn btn-primary" name="button" value="login">Regiser</button>
+                                    <a asp-action="index" asp-controller="home" class="btn btn-default">Cancel</a>
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+@section scripts {
+    <script>
+        var json = '@Html.Raw(ViewBag.Emails)';
+        var emails = JSON.parse( json );
+
+        $("#IsEmployee").on("change", function () {
+            if ($(this).is(":checked")) {
+                $("#EmployeeId").removeAttr("disabled");
+            }
+            else {
+                $("#EmployeeId").attr("disabled", "disabled");
+                $("#Email").val('');
+            }
+        });
+
+        $("#EmployeeId").on("change", function () {
+            var $this = $(this);
+            var item = $.grep(emails, function (item) {
+                return item.EmployeeId == $this.val();
+            })[0];
+
+            if (item) {
+                $("#Email").val(item.Email);
+            }
+        });
+    </script>
+}

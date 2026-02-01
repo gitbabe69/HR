@@ -1,0 +1,1 @@
+6	Assign Bulk Employee leave	2	nav-icon fas fa-users	nav-item	assign-Employee-Leave	NULL	employee	NULL	3
